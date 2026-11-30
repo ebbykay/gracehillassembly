@@ -20,6 +20,8 @@ jobs:
           node-version: '24'
       - run: node scripts/check.mjs
       - run: node scripts/build-pages.mjs
+      - run: node scripts/build-admin-preview.mjs
+      - run: node scripts/verify-release.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
