@@ -27,10 +27,12 @@ test('public navigation never includes admin',async({page})=>{
 test('homepage visitor journey',async({page})=>{
  await page.goto('/index.html');
  await expect(page.locator('main h1')).toHaveText('Raising Kingdom Giants');
- await expect(page.locator('.hero').getByRole('link',{name:'Plan Your Visit'})).toHaveAttribute('href','contact.html');
- await expect(page.locator('.home-visit-panel')).toBeVisible();
+ await expect(page.locator('.hero').getByRole('link',{name:'Get Directions'})).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/search/);
+ await expect(page.locator('.hero')).toContainText('8:30 am–11:00 am');
+ await expect(page.locator('.hero')).toContainText('adjacent to AF Electricals');
+ await expect(page.locator('[data-next-all-night]')).toContainText('Next service');
  await expect(page.locator('.stats-container')).toHaveCount(0);
- await page.locator('.hero').getByRole('link',{name:'Plan Your Visit'}).click();
+ await page.locator('.hero').getByRole('link',{name:'Contact the Church'}).click();
  await expect(page).toHaveURL(/contact\.html$/);
 });
 
@@ -50,7 +52,7 @@ test('ministries category navigation and participation',async({page})=>{
  await expect(page.locator('main h1')).toHaveText('Our Ministries');
  await expect(page.getByRole('navigation',{name:'Ministry categories'}).locator('a')).toHaveCount(5);
  await expect(page.locator('.ministry-card')).toHaveCount(10);
- await expect(page.locator('.age-card')).toHaveCount(6);
+ await expect(page.locator('.age-card')).toHaveCount(3);
  await expect(page.locator('main a[href="#"]')).toHaveCount(0);
  await page.getByRole('link',{name:'Ask About Serving'}).click();
  await expect(page).toHaveURL(/contact\.html$/);
@@ -91,7 +93,7 @@ test('contact page protects personal information and supports keyboard FAQ navig
  await question.focus();
  await page.keyboard.press('Enter');
  await expect(page.locator('.contact-faq details').first()).toHaveAttribute('open','');
- await expect(page.getByRole('link',{name:'Search for directions'})).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/search\//);
+ await expect(page.getByRole('link',{name:'Get directions'})).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/search\//);
  await page.getByRole('link',{name:'Explore Ministries',exact:true}).click();
  await expect(page).toHaveURL(/ministries\.html$/);
 });

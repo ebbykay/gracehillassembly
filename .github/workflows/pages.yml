@@ -20,6 +20,13 @@ jobs:
           node-version: '24'
       - run: node scripts/check.mjs
       - run: node scripts/build-pages.mjs
+        env:
+          ALL_NIGHT_CHANGES: ${{ vars.ALL_NIGHT_CHANGES }}
+      - run: node --test tests/integration/pages.test.mjs tests/unit/all-night.test.mjs
+      - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/build-admin-preview.mjs
+      - run: npx playwright test tests/e2e/smoke.spec.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseExceptions, visitContent } from './visit-content.mjs';
+const content = visitContent(parseExceptions(process.env.ALL_NIGHT_CHANGES));
 const out = 'dist';
 fs.rmSync(out,{recursive:true,force:true});
 fs.mkdirSync(out,{recursive:true});
@@ -10,6 +12,10 @@ for (const name of ['index','about','ministries','events','media','contact']) {
   if (!source.includes('<!-- SITE_HEADER -->') || !source.includes('<!-- SITE_FOOTER -->')) throw new Error('Missing layout slots: '+name);
   const activeHeader = header.replace('href="'+name+'.html">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>', 'href="'+name+'.html" class="active" aria-current="page">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>');
   source = source.replace('<!-- SITE_HEADER -->',activeHeader).replace('<!-- SITE_FOOTER -->',footer);
+  source = source.replace(/{{([A-Z_]+)}}/g, (_, key) => {
+    if (!Object.hasOwn(content, key)) throw Error('Unknown public content field: ' + key);
+    return content[key];
+  });
   if (/href=["']admin\.html/i.test(source)) throw new Error('Admin link in public site');
   fs.writeFileSync(path.join(out,name+'.html'),source);
 }

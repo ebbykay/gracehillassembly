@@ -30,15 +30,15 @@
         <div class="hero-content">
             <p class="home-eyebrow">Gracehill Assembly · Weija, Accra</p>
             <h1>Raising Kingdom Giants</h1>
-            <p>A vibrant, Spirit-filled church raising Kingdom Giants to impact the world through the Word, prayer, worship, and service.</p>
+            <p><strong>{{SUNDAY}}</strong><br>{{ADDRESS}}</p>
             <div class="home-actions">
-                <a href="contact.html" class="btn btn-large">
+                <a href="{{DIRECTIONS}}" class="btn btn-large">
                     <i class="fas fa-calendar-plus"></i>
-                    Plan Your Visit
+                    Get Directions
                 </a>
-                <a href="ministries.html" class="btn btn-outline btn-large">
+                <a href="contact.html" class="btn btn-outline btn-large">
                     <i class="fas fa-hands-helping"></i>
-                    Get Involved
+                    Contact the Church
                 </a>
             </div>
         </div>
@@ -53,7 +53,6 @@
                 <p>Whether you're exploring faith for the first time or have walked with God for years, you'll find a family here. Join us as we raise Kingdom Giants together!</p>
             </div>
             
-            <div class="home-visit-panel"><h3>Join us in worship</h3><p>Broadcasting Junction, Weija, Accra. Contact the church to confirm service times before your visit.</p><a href="contact.html" class="btn">Find Us</a></div>
         </div>
     </section>
 
@@ -90,33 +89,11 @@
         <div class="container">
             <div class="section-title" data-animate>
                 <h2>Gather With Us</h2>
-                <p>Explore our regular gatherings and confirm the latest programme with the church.</p>
+                <p>Join us for worship, teaching and prayer.</p>
             </div>
             
             <div class="event-highlight">
-                <div class="event-item" data-animate>
-                    <h3><i class="fas fa-calendar-alt"></i> Sunday Celebration</h3>
-                    
-                    <p>Experience God's presence through worship and the Word.</p>
-                </div>
-                
-                <div class="event-item" data-animate>
-                    <h3><i class="fas fa-calendar-alt"></i> Mid-Week Prayer</h3>
-                    
-                    <p>Corporate prayer and intercession for families and nations.</p>
-                </div>
-                
-                <div class="event-item" data-animate>
-                    <h3><i class="fas fa-calendar-alt"></i> All-Night Encounter</h3>
-                    
-                    <p>A night of intense prayer, worship, and spiritual encounter.</p>
-                </div>
-                
-                <div class="event-item" data-animate>
-                    <h3><i class="fas fa-calendar-alt"></i> Youth Explosion</h3>
-                    
-                    <p>Dynamic gatherings for young people to encounter God.</p>
-                </div>
+                {{GATHERINGS}}
             </div>
             
             <div class="text-center mt-4">
@@ -151,5 +128,6 @@
 
     <script src="js/theme.js"></script>
     <script src="js/main.js"></script>
+<script type="module" src="js/all-night.mjs"></script>
 </body>
 </html>
