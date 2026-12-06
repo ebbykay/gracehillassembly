@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const pages=['index','about','ministries','events','media','contact'];
 test('public artifact contains only approved root entries',()=>{
- assert.deepEqual(fs.readdirSync('dist').sort(),[...pages.map(x=>x+'.html'),'.nojekyll','css','js','data','gracehill-logo.png'].sort());
+ assert.deepEqual(fs.readdirSync('dist').sort(),[...pages.map(x=>x+'.html'),'.nojekyll','sitemap.xml','css','js','data','gracehill-logo.png'].sort());
 });
 test('public navigation and shared resources resolve',()=>{
  for(const p of pages){
@@ -33,3 +33,12 @@ test('programme data exposes published records only',()=>{const records=JSON.par
 test('media data exports published allowlisted records',()=>{const records=JSON.parse(fs.readFileSync('dist/data/media-resources.json','utf8'));assert.ok(Array.isArray(records));for(const r of records){assert.equal(r.published,true);assert.deepEqual(Object.keys(r).sort(),['description','format','published','title','url']);}});
 
 test('public artifact excludes administration code',()=>{assert.equal(fs.existsSync('dist/js/administration.js'),false);assert.equal(fs.existsSync('dist/css/administration.css'),false);});
+
+test('built public pages have landmarks, descriptions and resolved content', () => {
+ for (const page of pages) {
+  const html = fs.readFileSync('dist/' + page + '.html', 'utf8');
+  assert.match(html, /<main\b/);
+  assert.match(html, /<meta name="description" content="[^"]+"/);
+  assert.doesNotMatch(html, /{{[A-Z_]+}}/);
+ }
+});
