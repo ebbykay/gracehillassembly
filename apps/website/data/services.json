@@ -1,0 +1,15 @@
+{
+  "sunday": {
+    "day": "Sunday",
+    "start": "08:30",
+    "end": "11:00"
+  },
+  "school": {
+    "wednesday": "Wednesday evening (online)",
+    "sunday": "Sunday after service"
+  },
+  "allNight": {
+    "rule": "last-friday",
+    "overrides": {}
+  }
+}

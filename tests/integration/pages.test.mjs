@@ -33,3 +33,22 @@ test('programme data exposes published records only',()=>{const records=JSON.par
 test('media data exports published allowlisted records',()=>{const records=JSON.parse(fs.readFileSync('dist/data/media-resources.json','utf8'));assert.ok(Array.isArray(records));for(const r of records){assert.equal(r.published,true);assert.deepEqual(Object.keys(r).sort(),['description','format','published','title','url']);}});
 
 test('public artifact excludes administration code',()=>{assert.equal(fs.existsSync('dist/js/administration.js'),false);assert.equal(fs.existsSync('dist/css/administration.css'),false);});
+
+test('approved schedules and ministry updates reach built pages',()=>{
+ for(const page of ['index','events','contact'])assert.match(fs.readFileSync('dist/'+page+'.html','utf8'),/Every Sunday, 8:30 am – 11:00 am/);
+ const ministries=fs.readFileSync('dist/ministries.html','utf8');
+ assert.match(ministries,/<h3>Campus Ministries<\/h3>/);
+ assert.doesNotMatch(ministries,/<h3>(Youth Ministry|Senior Saints|Men's Ministry|Women's Ministry)<\/h3>/);
+ assert.doesNotMatch(fs.readFileSync('dist/index.html','utf8'),/Youth Explosion|Mid-Week Prayer/);
+});
+test('last Friday recurrence handles rollover, leap year, cancellation and reschedule',async()=>{
+ const {createRequire}=await import('node:module');
+ const {nextAllNight}=createRequire(import.meta.url)('../../packages/shared/js/recurring-services.js');
+ const date=(now,overrides)=>nextAllNight(new Date(now),overrides).toISOString().slice(0,10);
+ assert.equal(date('2026-12-06T12:00:00Z'),'2026-12-25');
+ assert.equal(date('2026-12-25T23:59:00Z'),'2026-12-25');
+ assert.equal(date('2026-12-26T00:00:00Z'),'2027-01-29');
+ assert.equal(date('2028-02-01T00:00:00Z'),'2028-02-25');
+ assert.equal(date('2026-12-06T00:00:00Z',{'2026-12':null}),'2027-01-29');
+ assert.equal(date('2026-12-06T00:00:00Z',{'2026-12':'2026-12-18'}),'2026-12-18');
+});
