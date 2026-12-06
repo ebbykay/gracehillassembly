@@ -97,3 +97,32 @@ test('contact page protects personal information and supports keyboard FAQ navig
  await page.getByRole('link',{name:'Explore Ministries',exact:true}).click();
  await expect(page).toHaveURL(/ministries\.html$/);
 });
+
+test('sitemap and page metadata describe the same six public destinations', async ({ page }) => {
+ const base = 'https://ebbykay.github.io/gracehillassembly/';
+ const expected = pages.map(name => base + (name === 'index' ? '' : name + '.html'));
+ const response = await page.request.get('/sitemap.xml');
+ expect(response.ok()).toBeTruthy();
+ const urls = await page.evaluate(xml => {
+  const root = new DOMParser().parseFromString(xml, 'application/xml').documentElement;
+  if (root.localName !== 'urlset' || root.namespaceURI !== 'http://www.sitemaps.org/schemas/sitemap/0.9') return [];
+  return [...root.querySelectorAll('url > loc')].map(node => node.textContent);
+ }, await response.text());
+ expect(urls.sort()).toEqual([...expected].sort());
+ const descriptions = new Set();
+ const titles = new Set();
+ for (const [index, name] of pages.entries()) {
+  await page.goto('/' + name + '.html', { waitUntil: 'domcontentloaded' });
+  const canonical = page.locator('head link[rel~="canonical"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(canonical).toHaveAttribute('href', expected[index]);
+  const description = page.locator('head meta[name="description"]');
+  await expect(description).toHaveCount(1);
+  await expect(description).toHaveAttribute('content', /\S/);
+  descriptions.add((await description.getAttribute('content')).trim());
+  titles.add((await page.title()).trim());
+ }
+ expect(descriptions.size).toBe(pages.length);
+ expect(titles.has('')).toBe(false);
+ expect(titles.size).toBe(pages.length);
+});

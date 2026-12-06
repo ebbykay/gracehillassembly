@@ -7,9 +7,15 @@ fs.rmSync(out,{recursive:true,force:true});
 fs.mkdirSync(out,{recursive:true});
 const header = fs.readFileSync('packages/ui/components/site-header.html','utf8').trim();
 const footer = fs.readFileSync('packages/ui/components/site-footer.html','utf8').trim();
-for (const name of ['index','about','ministries','events','media','contact']) {
+const publicBase = 'https://ebbykay.github.io/gracehillassembly/';
+const publicPages = ['index', 'about', 'ministries', 'events', 'media', 'contact'];
+const sitemapEntries = [];
+for (const name of publicPages) {
+  const canonical = new URL(name === 'index' ? '' : name + '.html', publicBase).href;
+  sitemapEntries.push('  <url><loc>' + canonical + '</loc></url>');
   let source = fs.readFileSync('apps/website/'+name+'.html','utf8');
   if (!source.includes('<!-- SITE_HEADER -->') || !source.includes('<!-- SITE_FOOTER -->')) throw new Error('Missing layout slots: '+name);
+  source = source.replace('</head>', '    <link rel="canonical" href="' + canonical + '">\n</head>');
   const activeHeader = header.replace('href="'+name+'.html">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>', 'href="'+name+'.html" class="active" aria-current="page">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>');
   source = source.replace('<!-- SITE_HEADER -->',activeHeader).replace('<!-- SITE_FOOTER -->',footer);
   source = source.replace(/{{([A-Z_]+)}}/g, (_, key) => {
@@ -19,6 +25,14 @@ for (const name of ['index','about','ministries','events','media','contact']) {
   if (/href=["']admin\.html/i.test(source)) throw new Error('Admin link in public site');
   fs.writeFileSync(path.join(out,name+'.html'),source);
 }
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...sitemapEntries,
+  '</urlset>',
+  ''
+].join('\n');
+fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap);
 fs.cpSync('packages/ui/css',path.join(out,'css'),{recursive:true,filter:p=>!p.endsWith('/administration.css')&&!p.endsWith('\\administration.css')});
 fs.cpSync('packages/shared/js',path.join(out,'js'),{recursive:true,filter:p=>!p.endsWith('/administration.js')&&!p.endsWith('\\administration.js')});
 fs.copyFileSync('assets/branding/gracehill-logo.png',path.join(out,'gracehill-logo.png'));
