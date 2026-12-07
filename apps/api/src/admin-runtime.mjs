@@ -28,7 +28,9 @@ export function readAdminConfig(env,identity){
  const url=new URL(env[k]);
  if(url.protocol!=='https:'||url.username||url.password||url.hash||url.search)throw Error('Invalid provider endpoint');
  }
- return {...identity,origin,clientId:env.OIDC_CLIENT_ID,authorisationEndpoint:env.OIDC_AUTHORISATION_ENDPOINT,tokenEndpoint:env.OIDC_TOKEN_ENDPOINT,redirectUri:origin+'/auth/callback'};
+ const method=env.OIDC_TOKEN_AUTH_METHOD||'none';
+ if(!['none','client_secret_basic','client_secret_post'].includes(method)||(method==='none'&&env.OIDC_CLIENT_SECRET)||(method!=='none'&&!env.OIDC_CLIENT_SECRET))throw Error('Invalid identity client authentication configuration');
+ return {...identity,origin,clientId:env.OIDC_CLIENT_ID,tokenAuthMethod:method,clientSecret:env.OIDC_CLIENT_SECRET,authorisationEndpoint:env.OIDC_AUTHORISATION_ENDPOINT,tokenEndpoint:env.OIDC_TOKEN_ENDPOINT,redirectUri:origin+'/auth/callback'};
 }
 export function createAdminRuntime(config,db,identities){
  if(!config)return undefined;
