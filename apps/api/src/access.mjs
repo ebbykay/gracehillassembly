@@ -9,6 +9,8 @@ const permissions=Object.freeze({
  communications:Object.freeze(['communications:read','communications:write']),
  communications_approver:Object.freeze(['communications:read','communications:approve']),
  pastoral:Object.freeze(['pastoral:read','pastoral:write']),
+ enquiry_officer:Object.freeze(['enquiry:read','enquiry:respond']),
+ enquiry_manager:Object.freeze(['enquiry:read','enquiry:respond','enquiry:assign']),
  auditor:Object.freeze(['audit:read']),
  administrator:Object.freeze(['identity:manage'])
 });
