@@ -7,6 +7,6 @@ export function serveLeadersLogin(req,res,path,enabled=false){
 if(!['/admin/login','/admin/login.css','/admin/gracehill_logo.jpg'].includes(path))return false;
 res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 if(req.method!=='GET'){res.statusCode=405;res.setHeader('Allow','GET');res.end();return true;}
-if(path==='/admin/gracehill_logo.jpg'){res.setHeader('Content-Type','image/jpeg');res.statusCode=200;res.end(readFileSync(new URL('../../../assets/branding/gracehill_logo.jpg',import.meta.url)));return true;}
+if(path==='/admin/gracehill_logo.jpg'){const bytes=readFileSync(new URL('../../../assets/branding/gracehill_logo.jpg',import.meta.url));res.setHeader('Content-Type',bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'image/png':'image/jpeg');res.statusCode=200;res.end(bytes);return true;}
 const css=path.endsWith('.css');res.setHeader('Content-Type',css?'text/css; charset=utf-8':'text/html; charset=utf-8');res.statusCode=200;res.end(css?loginCss:renderLeadersLogin({enabled}));return true;
 }
