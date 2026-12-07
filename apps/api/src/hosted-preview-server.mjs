@@ -1,5 +1,4 @@
 import {readHostedAdminSettings} from './hosted-admin-config.mjs';
-import {contactConfig} from './contact-enquiry.mjs';
 import {readHostedDatabaseConfig,openHostedHealthPool,checkHostedDatabase} from './hosted-db-health.mjs';
 import {createHostedPreview} from './hosted-preview.mjs';
 const adminSettings=readHostedAdminSettings();
@@ -13,7 +12,7 @@ if(adminSettings){
  await startHostedAdmin(adminSettings,port);
 }else{
 const pool=await openHostedHealthPool(readHostedDatabaseConfig());
-const server=createHostedPreview({contact:contactConfig(),dbHealth:()=>checkHostedDatabase(pool)});
+const server=createHostedPreview({contact:null,dbHealth:()=>checkHostedDatabase(pool)});
 server.listen(port,'0.0.0.0',()=>console.log('Hosted preview listening'));
 for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(async()=>{if(pool)await pool.end();process.exit(0)}));
 
