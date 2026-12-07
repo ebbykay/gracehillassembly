@@ -90,3 +90,18 @@ body[data-admin-module=settings]{--module-accent:#536174;--module-wash:#edf0f4}
 html[data-admin-appearance=dark] body.administration-preview{--module-accent:#c5b17c;--module-wash:#263b52;--admin-shadow:none}html[data-admin-appearance=dark] .module-banner-tools .demo-button{color:#142b50}html[data-admin-appearance=dark] .module-banner-copy .module-banner-kicker{color:#e7c982}
 @media(min-width:1100px){body:is([data-admin-module=membership],[data-admin-module=attendance],[data-admin-module=finance],[data-admin-module=media],[data-admin-module=ministry],[data-admin-module=care],[data-admin-module=communications],[data-admin-module=reports]) .department-grid .demo-insights{grid-column:1/5;align-self:start}body:is([data-admin-module=membership],[data-admin-module=attendance],[data-admin-module=finance],[data-admin-module=media],[data-admin-module=ministry],[data-admin-module=care],[data-admin-module=communications],[data-admin-module=reports]) .department-grid :is(.demo-membership,.demo-operations){grid-column:5/-1;min-width:0}}
 @media(max-width:600px){.module-banner{gap:12px}.module-banner-icon{width:42px;height:42px;flex-basis:42px;border-radius:10px}.module-banner-icon svg{width:24px;height:24px}.module-banner-copy{flex-basis:calc(100% - 60px)}.module-banner-tools{width:100%}.module-banner-tools .demo-button{width:100%}.administration-preview .command-hero{align-items:flex-start}.administration-preview .command-hero img.hero-watermark{width:48px;height:48px}.department-grid .demo-table-wrap{max-height:none}}
+
+/* Focus belongs to operable controls, not display-only reading targets.
+   Retain keyboard indicators and text selection; scope overrides to admin only. */
+.administration-preview :is(#adminPageTitle,.admin-reading-target)[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.administration-preview :is(h1,h2,h3,h4,p,dt,dd,span):not([role=button]):not([contenteditable=true]):not([tabindex="0"]){text-shadow:none}
+.administration-preview :is(button,a[href],input,select,textarea,summary,[role=button],[tabindex="0"]):focus-visible{outline:2px solid #a57a29;outline-offset:3px}
+.administration-preview :is(button,a[href],summary):focus:not(:focus-visible){outline:none}
+.administration-preview .admin-nav-item[aria-pressed=true]{box-shadow:inset 3px 0 #d7b66f}
+.administration-preview .admin-nav-item:focus-visible{outline:2px solid #f2d38e;outline-offset:-3px}
+.administration-preview .admin-reading-target{scroll-margin-top:100px}
+.administration-preview :is(button,a[href]){-webkit-tap-highlight-color:transparent}
+.administration-preview ::selection{background:#dbe6f3;color:#142b50}
+html[data-admin-appearance=dark] .administration-preview ::selection{background:#405a78;color:#fff}
+html[data-admin-appearance=dark] .administration-preview :is(button,a[href],input,select,textarea,summary,[role=button],[tabindex="0"]):focus-visible{outline-color:#e7c982}
+@media(forced-colors:active){.administration-preview :is(button,a[href],input,select,textarea,summary,[role=button],[tabindex="0"]):focus-visible{outline:2px solid Highlight}}
