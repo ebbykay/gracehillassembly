@@ -8,11 +8,13 @@ export function createHostedPreview({dbHealth=async()=> 'not_configured',contact
  res.setHeader('Content-Type','application/json; charset=utf-8');
  res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
+ res.setHeader('Strict-Transport-Security','max-age=31536000');
  res.setHeader('X-Request-Id',randomUUID());
  const send=(status,body)=>{res.statusCode=status;res.end(JSON.stringify(body));};
  const path=new URL(req.url,'http://localhost').pathname;
  if(await enquiries(req,res,path,send))return;
  if(serveLeadersLogin(req,res,path))return;
+ if(req.method==='GET'&&['/admin','/admin/','/admin/operations','/admin/programmes'].includes(path)){res.setHeader('Location','/admin/login');return send(303,{});}
  if(path==='/'||path==='/health/live'||path==='/health/ready'){
  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(405,{error:'method_not_allowed'});}
  if(path==='/health/ready'){let database='unavailable';try{database=await dbHealth();}catch{}return send(503,{status:'not_ready',reason:'hosted_preview_only',database});}
