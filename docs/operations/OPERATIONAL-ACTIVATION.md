@@ -1,0 +1,19 @@
+# Gracehill operational activation
+As of 2026-12-07, the existing free Render PostgreSQL instance expires on 2026-12-28. Do not put real records into it. A durable production instance with backups, recovery testing and approved ongoing cost is a separate decision. Use the existing instance only for synthetic staging acceptance.
+
+## 1. Database
+Use a trusted machine with psql, Bash and the checked-out main branch. In the database dashboard, temporarily allow only the operator's own public IP for migration access; never allow all IPs. Use the database owner connection securely (TLS verification); do not store this URL on the web service. Set DATABASE_URL locally and run:
+`GRACEHILL_MIGRATION_TARGET=authenticated-staging GRACEHILL_STAGING_MIGRATION_APPROVED=yes bash scripts/migrate-database.sh`
+Then `psql "$DATABASE_URL" -X -f scripts/provision-staging-runtime.sql` creates a separate runtime login and prompts for its password. Do not use an owner connection at runtime. Provision approved identities with `psql "$DATABASE_URL" -X -f scripts/provision-staging-identity.sql`; choose the exact issuer, subject and one approved role. Further roles require explicit administrative approval. Remove temporary operator access when finished. For verified TLS runtime access, use the full external hostname and the service's actual outbound CIDR ranges in the database allowlist; these are shared ranges, not exclusive IPs. Do not set rejectUnauthorized=false. Never open 0.0.0.0/0.
+
+## 2. Identity provider
+Create a confidential regular web application in an approved OIDC provider (for example Auth0) with authorization code + PKCE, RS256 ID tokens, MFA policy and restricted account provisioning. Register exactly https://gracehill-api-staging.onrender.com/auth/callback. Configure the issuer, audience, JWKS URL, client ID, authorization endpoint, token endpoint and matching token authentication method. Provision an approved synthetic test user in the provider, then map its exact issuer and subject in PostgreSQL. Do not auto-grant all roles to the first person who logs in.
+
+## 3. Render
+Change the build command to `npm install --prefix apps/api --ignore-scripts --no-audit --no-fund && node --check apps/api/src/hosted-preview-server.mjs && node --test tests/integration/hosted-preview.test.mjs`. Keep the start command. Use Render's secret environment settings for ADMIN_DATABASE_URL (restricted login, external TLS URL without query parameters), ADMIN_ORIGIN, OIDC_ISSUER, OIDC_AUDIENCE, OIDC_JWKS_URL, OIDC_CLIENT_ID, OIDC_AUTHORISATION_ENDPOINT, OIDC_TOKEN_ENDPOINT, OIDC_TOKEN_AUTH_METHOD and OIDC_CLIENT_SECRET if required. Add GRACEHILL_ADMIN_MODE=authenticated-staging in the same configuration save. Keep PUBLIC_CONTENT_ENABLED=false and CONTACT_INBOX_ENABLED=false initially. Verify allowed and denied login, MFA, session expiry/revocation, access scopes and database persistence using synthetic records. No real personal records yet.
+
+## 4. Email
+In Resend, verify a domain controlled by the church, create a domain-scoped sending key and confirm the administrative recipient address. Enter CONTACT_MAIL_KEY, CONTACT_FROM and CONTACT_ADMIN_EMAIL as Render secrets. Keep public intake disabled pending an approved retention policy, anti-abuse acceptance and actual controlled email delivery tests. Preview never enables collection.
+
+## 5. Publication
+Use approved public content only; ensure synthetic fixtures are absent from the publication database. Test read-only projections and the static fallback, including cancelled and rescheduled services. Set PUBLIC_CONTENT_ENABLED=true only when the authenticated environment and publication dataset are approved for public access. Check the three endpoints /public/content/programmes, /public/content/media and /public/content/schedule. Keep a monitored static fallback and rollback plan. Contact collection has its own independent activation gate.
