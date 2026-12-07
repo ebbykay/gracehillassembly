@@ -19,3 +19,12 @@ test('contact delivery rejects invalid requests and acknowledges accepted enquir
  assert.deepEqual(sent[1].to,[data.email]);assert.doesNotMatch(sent[1].text,/Fixture enquiry/);
  assert.equal((await post(data)).status,429);
 });
+
+test('persisted enquiry remains accepted when mail provider fails',async t=>{
+ const saved=[];
+ const handler=createContactEnquiry({key:'fixture',from:'sender@example.com',admin:'admin@example.com'},{store:{receive:async d=>{saved.push(d);return {id:d.reference}}},fetcher:async()=>{throw Error('provider unavailable')}});
+ const server=createServer(async(req,res)=>{res.setHeader('X-Request-Id','a0000000-0000-4000-8000-000000000001');await handler(req,res,'/public/enquiries',(status,data)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));})});
+ server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(r=>server.close(r)));
+ const response=await fetch('http://127.0.0.1:'+server.address().port,{method:'POST',headers:{Origin:'https://ebbykay.github.io','Content-Type':'application/json'},body:JSON.stringify({name:'Fixture',email:'visitor@example.com',message:'Synthetic enquiry',consent:true})});
+ assert.equal(response.status,202);const result=await response.json();assert.equal(result.stored,true);assert.equal(result.notificationAccepted,false);assert.equal(result.reference,saved[0].reference);
+});
