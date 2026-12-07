@@ -17,7 +17,7 @@ for (const name of ['index','about','ministries','events','media','contact']) {
   if (!source.includes('<!-- SITE_HEADER -->') || !source.includes('<!-- SITE_FOOTER -->')) throw new Error('Missing layout slots: '+name);
   const activeHeader = header.replace('href="'+name+'.html">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>', 'href="'+name+'.html" class="active" aria-current="page">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>');
   source = source.replace('<!-- SITE_HEADER -->',activeHeader).replace('<!-- SITE_FOOTER -->',footer);
-  source=source.replaceAll('<!-- SUNDAY_SERVICE -->',sunday).replaceAll('<!-- SCHOOL_SCHEDULE -->',school).replaceAll('<!-- ALL_NIGHT_SCHEDULE -->',escapeHtml('Last Friday of every month, '+time(services.allNight.start)+'.'));
+  source=source.replaceAll('<!-- SUNDAY_SERVICE -->',sunday).replaceAll('<!-- SCHOOL_SCHEDULE -->',school).replaceAll('<!-- ALL_NIGHT_TIME -->',escapeHtml(time(services.allNight.start)+' – '+time(services.allNight.end)+' the following day')).replaceAll('<!-- ALL_NIGHT_SCHEDULE -->',escapeHtml('Last Friday of every month, '+time(services.allNight.start)+'.'));
   if (/href=["']admin\.html/i.test(source)) throw new Error('Admin link in public site');
   fs.writeFileSync(path.join(out,name+'.html'),source);
 }
@@ -25,7 +25,7 @@ fs.cpSync('packages/ui/css',path.join(out,'css'),{recursive:true,filter:p=>!p.en
 fs.cpSync('packages/shared/js',path.join(out,'js'),{recursive:true,filter:p=>!p.endsWith('/administration.js')&&!p.endsWith('\\administration.js')});
 fs.copyFileSync('assets/branding/gracehill-logo.png',path.join(out,'gracehill-logo.png'));
 fs.mkdirSync(path.join(out,'data'),{recursive:true});
-fs.writeFileSync(path.join(out,'data/services.json'),JSON.stringify({allNight:{overrides:services.allNight.overrides}}));
+fs.writeFileSync(path.join(out,'data/services.json'),JSON.stringify({allNight:{overrides:services.allNight.overrides,start:services.allNight.start,end:services.allNight.end}}));
 const programmes=JSON.parse(fs.readFileSync('apps/website/data/programmes.json','utf8'));
 if(!Array.isArray(programmes)) throw new Error('Invalid programme data');
 fs.writeFileSync(path.join(out,'data/programmes.json'),JSON.stringify(programmes.filter(e=>e.published===true).map(({title,description,start,end})=>({title,description,start,end,published:true}))));
