@@ -20,5 +20,5 @@ function render(){
 buttons.forEach(b=>b.addEventListener('click',()=>{format=b.dataset.format;buttons.forEach(x=>{x.setAttribute('aria-pressed',String(x===b));x.classList.toggle('active',x===b)});render()}));
 search.addEventListener('input',render);
 render();
-fetch('data/media-resources.json').then(r=>{if(!r.ok)throw Error('load');return r.json()}).then(data=>{if(!Array.isArray(data))throw Error('format');records=data.filter(valid);loaded=true;render()}).catch(()=>{failed=true;render()});
+(window.gracehillPublicContent||((kind,fallback)=>fallback()))('media',()=>fetch('data/media-resources.json').then(r=>{if(!r.ok)throw Error('load');return r.json()})).then(data=>{if(!Array.isArray(data))throw Error('format');records=data.filter(valid);loaded=true;render()}).catch(()=>{failed=true;render()});
 })();

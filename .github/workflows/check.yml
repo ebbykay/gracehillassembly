@@ -58,3 +58,5 @@ jobs:
       - run: node --test tests/integration/enquiry-http.test.mjs
 
       - run: node --test tests/integration/service-calendar.test.mjs
+
+      - run: node --test tests/integration/public-content.test.mjs
