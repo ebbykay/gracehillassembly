@@ -2,8 +2,7 @@
  function nextAllNight(now,overrides={}){
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Accra',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
   const get=k=>Number(today.find(p=>p.type===k).value);
-  const day=Date.UTC(get('year'),get('month')-1,get('day'));
-  const candidates=[];
+   const candidates=[];
   for(let offset=-1;offset<24;offset++){
    const last=new Date(Date.UTC(get('year'),get('month')+offset,0));
    const month=last.toISOString().slice(0,7);
@@ -12,7 +11,7 @@
    if(override===null)continue;
    const date=override??last.toISOString().slice(0,10);
    const value=Date.parse(date+'T00:00:00Z');
-   if(Number.isFinite(value)&&value>=day)candidates.push(value);
+   if(Number.isFinite(value)&&value+28*3600000>now.getTime())candidates.push(value);
   }
   return candidates.length?new Date(Math.min(...candidates)):null;
  }
