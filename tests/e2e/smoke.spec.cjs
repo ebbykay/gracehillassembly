@@ -88,7 +88,7 @@ test('media search and format filters exclude drafts and unsafe URLs',async({pag
 test('contact page protects personal information and supports keyboard FAQ navigation',async({page})=>{
  await page.route('**/public/enquiries',route=>route.fulfill({json:{available:false}}));
  await page.goto('/contact.html');
- await expect(page.locator('#enquiry-form fieldset')).toBeDisabled();
+ await expect(page.locator('#enquiry-form button[type=submit]')).toBeDisabled();
  await expect(page.locator('main h1')).toHaveText('Get in Touch');
  await expect(page.locator('#enquiry-form')).toHaveCount(1);
  await expect(page.locator('main iframe')).toHaveCount(0);
@@ -133,3 +133,20 @@ test('sitemap and page metadata describe the same six public destinations', asyn
 test('online worship platform links are available',async({page})=>{await page.goto('/media.html');for(const name of ['YouTube Live','Facebook Live','TikTok Live','Instagram Live'])await expect(page.locator('#live-service').getByRole('link',{name})).toHaveAttribute('href',/^https:\/\//);});
 
 test('campus ministry belongs to outreach',async({page})=>{await page.goto('/ministries.html');await expect(page.locator('#outreach').getByRole('heading',{name:'Campus Ministries'})).toBeVisible();await expect(page.locator('#age-groups').getByRole('heading',{name:'Campus Ministries'})).toHaveCount(0);});
+
+test('enquiry form submits only after delivery is configured',async({page})=>{
+ let submitted;
+ await page.route('**/public/enquiries',async route=>{
+  if(route.request().method()==='POST'){submitted=route.request().postDataJSON();await route.fulfill({status:202,json:{reference:'fixture-reference',receiptAccepted:true}});}
+  else await route.fulfill({json:{available:true}});
+ });
+ await page.goto('/contact.html');
+ await expect(page.locator('#enquiry-form button[type=submit]')).toBeEnabled();
+ await page.locator('#enquiry-name').fill('Synthetic Visitor');
+ await page.locator('#enquiry-email').fill('visitor@example.com');
+ await page.locator('#enquiry-message').fill('Test enquiry');
+ await page.locator('input[name=consent]').check();
+ await page.locator('#enquiry-form button[type=submit]').click();
+ await expect(page.locator('#enquiry-status')).toContainText('fixture-reference');
+ expect(submitted).toMatchObject({email:'visitor@example.com',consent:true,message:'Test enquiry'});
+});
