@@ -50,3 +50,5 @@ jobs:
       - run: node --test tests/integration/operations-workspace.test.mjs
 
       - run: node --test tests/integration/command-centre-workspace.test.mjs
+
+      - run: node --test tests/integration/contact-enquiry.test.mjs
