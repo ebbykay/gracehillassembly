@@ -19,12 +19,16 @@ export function serviceCalendarDay(now) {
 }
 if (typeof document !== 'undefined') {
  const format = new Intl.DateTimeFormat('en-GB', {dateStyle:'full',timeZone:'Africa/Accra'});
+ let approved=null;
  const update=()=>{
   for(const el of document.querySelectorAll('[data-next-all-night]')){
-   const date=nextAllNight(serviceCalendarDay(new Date()),JSON.parse(el.dataset.nextAllNight));
+   const date=nextAllNight(serviceCalendarDay(new Date()),approved??JSON.parse(el.dataset.nextAllNight));
    el.textContent='Next service · '+format.format(new Date(date+'T00:00:00Z'));
   }
  };
  update();
+ if(window.gracehillPublicContent)window.gracehillPublicContent('schedule',async()=>null).then(data=>{
+  if(data&&Object.entries(data).every(([month,date])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(month)&&(date==='cancelled'||typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date))){approved=data;update();}
+ }).catch(()=>{});
  setInterval(update,60000);
 }
