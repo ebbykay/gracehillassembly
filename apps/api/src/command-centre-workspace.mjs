@@ -11,7 +11,7 @@ export function commandCentreAssets(){
 export function operationalLinks(principal){
  const operations=['membership:read','attendance:read','ministry:read','finance:read','media:draft','media:publish','pastoral:read','communications:read'].some(p=>can(principal,p));
  const programmes=['programme:draft','programme:publish'].some(p=>can(principal,p));
- const links=[operations?'<a class="admin-live-link" href="/admin/operations">Open persistent operations</a>':'',programmes?'<a class="admin-live-link" href="/admin/programmes">Open programme management</a>':''].join('');
+ const links=[can(principal,'enquiry:read')?'<a class="admin-live-link" href="/admin/enquiries">Open enquiry inbox</a>':'',operations?'<a class="admin-live-link" href="/admin/operations">Open persistent operations</a>':'',programmes?'<a class="admin-live-link" href="/admin/programmes">Open programme management</a>':''].join('');
  return '<section class="admin-live-entry" aria-label="Protected operational workspaces"><h2>Operational workspaces</h2><p>These workspaces use the configured database. Use authorised synthetic records until production approval.</p>'+(links||'<p>No operational workspace permissions are assigned to this account.</p>')+'</section>';
 }
 export function createCommandCentreWorkspace({resolvePrincipal,assets=commandCentreAssets()}){

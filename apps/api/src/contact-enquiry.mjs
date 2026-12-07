@@ -8,7 +8,7 @@ export function contactConfig(env=process.env){
  if(!emailPattern.test(env.CONTACT_FROM)||!emailPattern.test(env.CONTACT_ADMIN_EMAIL))throw Error('Invalid contact email configuration');
  return {key:env.CONTACT_MAIL_KEY,from:env.CONTACT_FROM,admin:env.CONTACT_ADMIN_EMAIL};
 }
-export function createContactEnquiry(config,{fetcher=fetch,now=Date.now}={}){
+export function createContactEnquiry(config,{fetcher=fetch,now=Date.now,store=null}={}){
  let started=now(),count=0;const recipients=new Set();
  async function mail(to,subject,text,replyTo){
   const response=await fetcher('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json'},body:JSON.stringify({from:config.from,to:[to],subject,text,...(replyTo?{reply_to:replyTo}:{})}),signal:AbortSignal.timeout(10000)});
@@ -33,11 +33,13 @@ export function createContactEnquiry(config,{fetcher=fetch,now=Date.now}={}){
   if(website||consent!==true||typeof name!=='string'||!name.trim()||name.length>100||typeof email!=='string'||email.length>254||!emailPattern.test(email)||typeof message!=='string'||!message.trim()||message.length>1500){send(400,{error:'invalid_fields'});return true;}
   const recipient=email.toLowerCase();if(recipients.has(recipient)){send(429,{error:'try_later'});return true;}recipients.add(recipient);
   const reference=randomUUID();
+  let stored=false;
   try{
+   if(store){await store.receive({reference,name:name.trim(),email,message:message.trim()},res.getHeader('X-Request-Id'));stored=true;}
    const accepted=await mail(config.admin,'Gracehill website enquiry '+reference,'Reference: '+reference+'\nName: '+name.trim()+'\nEmail: '+email+'\n\n'+message.trim(),email);
-   if(!accepted){recipients.delete(recipient);send(502,{error:'delivery_failed'});return true;}
+   if(!accepted){if(store){send(202,{reference,receiptAccepted:false,notificationAccepted:false,stored:true});return true;}recipients.delete(recipient);send(502,{error:'delivery_failed'});return true;}
    let receipt=false;try{receipt=await mail(email,'Gracehill enquiry acknowledgement','Your enquiry was accepted for delivery to Gracehill Assembly. Reference: '+reference+'. The church can reply to your email directly. If you did not submit this enquiry, ignore this message.');}catch{}
-   send(202,{reference,receiptAccepted:receipt});return true;
-  }catch{recipients.delete(recipient);send(502,{error:'delivery_failed'});return true;}
+   send(202,{reference,receiptAccepted:receipt,notificationAccepted:true,stored});return true;
+  }catch{if(stored){send(202,{reference,receiptAccepted:false,notificationAccepted:false,stored:true});return true;}recipients.delete(recipient);send(502,{error:'delivery_failed'});return true;}
  };
 }

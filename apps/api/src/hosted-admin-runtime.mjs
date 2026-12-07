@@ -1,3 +1,4 @@
+import {createEnquiryStore} from './enquiry-store.mjs';
 import {Pool} from 'pg';
 import {readIdentityConfig,createTokenVerifier} from './token-verifier.mjs';
 import {createIdentityStore} from './identity-store.mjs';
@@ -14,7 +15,7 @@ export async function startHostedAdmin(settings,port,env=process.env){
  db.on('error',()=>console.error('Administrative database idle connection error'));
  try{
   await verifyHostedAdminDatabase(db,identity.issuer);
-  const identities=createIdentityStore(db),admin=createAdminRuntime(config,db,identities),enquiry=createContactEnquiry(contactConfig(env));
+  const identities=createIdentityStore(db),admin=createAdminRuntime(config,db,identities),enquiry=createContactEnquiry(env.CONTACT_INBOX_ENABLED==='true'?contactConfig(env):null,{store:createEnquiryStore(db)});
   const server=createApp({adminAuth:async(req,res,url,send)=>{res.setHeader('Strict-Transport-Security','max-age=31536000');return await enquiry(req,res,url.pathname,send)||await admin(req,res,url,send);},verifyToken:mappedVerifier(createTokenVerifier(identity),identities),dbHealth:()=>databaseAvailable(db),audit:identities.recordAudit,logger:entry=>console.log(JSON.stringify(entry))});
   server.listen(port,'0.0.0.0',()=>console.log('Authenticated staging listening; synthetic records only'));
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(async()=>{await db.end();process.exit(0)}));

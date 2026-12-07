@@ -33,6 +33,7 @@ jobs:
           node-version: '24'
       - run: npm install --prefix apps/api --ignore-scripts --no-audit --no-fund
       - run: node --test tests/integration/database-runtime.test.mjs
+      - run: node --test tests/integration/enquiry-database.test.mjs
       - name: Detect modified applied migration
         run: |
           sed -i '2i -- synthetic checksum mismatch' database/migrations/0001_editorial_foundation.sql

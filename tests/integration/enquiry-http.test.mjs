@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createApp} from '../../apps/api/src/app.mjs';
+import {createEnquiryHttp} from '../../apps/api/src/enquiry-http.mjs';
+import {createEnquiryWorkspace} from '../../apps/api/src/enquiry-workspace.mjs';
+const id='a0000000-0000-4000-8000-000000000001',origin='https://admin.example';
+test('enquiry routes require role, assignment scope and trusted mutation origin',async t=>{
+ const calls=[],resolvePrincipal=async req=>req.headers['x-role']?{subject:id,roles:[req.headers['x-role']]}:null;
+ const store={list:async(...args)=>{calls.push(args);return []},officers:async()=>[],history:async()=>[],change:async(...args)=>{calls.push(args);return {id}}};
+ const api=createEnquiryHttp({store,origin,resolvePrincipal}),workspace=createEnquiryWorkspace({resolvePrincipal});
+ const s=createApp({adminAuth:async(...args)=>await workspace(...args)||await api(...args)});
+ s.listen(0,'127.0.0.1');await once(s,'listening');t.after(()=>new Promise(r=>s.close(r)));
+ const base='http://127.0.0.1:'+s.address().port;
+ const get=(path,role)=>fetch(base+path,{headers:role?{'x-role':role}:{},redirect:'manual'});
+ const post=(role,body,source=origin)=>fetch(base+'/api/admin/enquiries/'+id+'/change',{method:'POST',headers:{'x-role':role,Origin:source,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ assert.equal((await get('/admin/enquiries')).status,303);
+ assert.equal((await get('/api/admin/enquiries')).status,401);
+ assert.equal((await get('/api/admin/enquiries','finance')).status,403);
+ assert.equal((await get('/api/admin/enquiries','enquiry_officer')).status,200);assert.deepEqual(calls.pop(),[id,false]);
+ assert.equal((await get('/api/admin/enquiries','enquiry_manager')).status,200);assert.deepEqual(calls.pop(),[id,true]);
+ assert.equal((await get('/api/admin/enquiry-officers','enquiry_officer')).status,403);
+ assert.equal((await post('enquiry_officer',{action:'assigned',revision:1,officer:id})).status,403);
+ assert.equal((await post('enquiry_manager',{action:'assigned',revision:1,officer:id},'https://evil.example')).status,403);
+ assert.equal((await post('enquiry_manager',{action:'assigned',revision:1,officer:id})).status,200);
+ assert.equal((await post('enquiry_officer',{action:'response_recorded',revision:2,channel:'email',response:'Synthetic reply'})).status,200);
+ const html=await (await get('/admin/enquiries','enquiry_officer')).text();assert.match(html,/data-manager="false"/);assert.match(html,/Enquiry inbox/);
+});

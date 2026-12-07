@@ -1,3 +1,6 @@
+import {createEnquiryStore} from './enquiry-store.mjs';
+import {createEnquiryHttp} from './enquiry-http.mjs';
+import {createEnquiryWorkspace} from './enquiry-workspace.mjs';
 import {createCommandCentreWorkspace} from './command-centre-workspace.mjs';
 import {createOperationsWorkspace} from './operations-workspace.mjs';
 import {createOperationsHttp} from './operations-http.mjs';
@@ -39,6 +42,8 @@ export function createAdminRuntime(config,db,identities){
  const {rows}=await db.query("SELECT i.id, COALESCE(array_agg(r.role) FILTER (WHERE r.role IS NOT NULL), ARRAY[]::text[]) AS roles FROM gracehill.identities i LEFT JOIN gracehill.identity_roles r ON r.identity_id=i.id WHERE i.id=$1 AND i.enabled=true GROUP BY i.id",[id]);
  return rows.length===1?{subject:rows[0].id,roles:rows[0].roles}:null;
  };
+ const enquiries=createEnquiryHttp({store:createEnquiryStore(db),origin:config.origin,resolvePrincipal});
+ const enquiryWorkspace=createEnquiryWorkspace({resolvePrincipal});
  const operations=createOperationsHttp({store:createOperationsStore(db),origin:config.origin,resolvePrincipal});
  const membership=createMembershipHttp({store:createMembershipStore(db),origin:config.origin,resolvePrincipal});
  const programmes=createProgrammeHttp({store,origin:config.origin,resolvePrincipal});
@@ -47,5 +52,5 @@ export function createAdminRuntime(config,db,identities){
  const operationWorkspace=createOperationsWorkspace({resolvePrincipal,assets:operationAssets});
  const workspace=createProgrammeWorkspace({store,resolvePrincipal,assets});
  const commandCentre=createCommandCentreWorkspace({resolvePrincipal});
- return async(req,res,url,send)=>{if(req.method==='GET'&&url.pathname==='/admin'){res.setHeader('Location','/admin/');send(303,{});return true;}return await commandCentre(req,res,url,send)||await auth(req,res,url,send)||await operationWorkspace(req,res,url,send)||await workspace(req,res,url,send)||await programmes(req,res,url,send)||await membership(req,res,url,send)||await operations(req,res,url,send);};
+ return async(req,res,url,send)=>{if(req.method==='GET'&&url.pathname==='/admin'){res.setHeader('Location','/admin/');send(303,{});return true;}return await commandCentre(req,res,url,send)||await auth(req,res,url,send)||await enquiryWorkspace(req,res,url,send)||await enquiries(req,res,url,send)||await operationWorkspace(req,res,url,send)||await workspace(req,res,url,send)||await programmes(req,res,url,send)||await membership(req,res,url,send)||await operations(req,res,url,send);};
 }
