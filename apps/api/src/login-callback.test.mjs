@@ -27,3 +27,7 @@ test('callback consumes attempt before exchange and activates mapped session onc
 });
 
 test('identity without assigned role cannot start an admin session',async()=>{const service=createLoginService({config,attempts:{consume:async()=>({nonce:'nonce',verifier:'verifier'})},exchange:async()=> 'token',verifyId:async()=>({issuer:config.issuer,subject:'fixture'}),identities:{resolve:async()=>({subject:'mapped-id',roles:[]})},sessions:{create:async()=>{throw Error('must not create session')}}});assert.equal(await service.complete({code:'code',state:'state',browser:'browser'}),null);});
+
+test('confidential clients authenticate only at the token endpoint and keep PKCE',async()=>{
+ for(const method of ['client_secret_basic','client_secret_post']){const exchange=createCodeExchange({...config,tokenAuthMethod:method,clientSecret:'synthetic-secret'},async(url,options)=>{assert.equal(url.href,config.tokenEndpoint);assert.equal(options.redirect,'error');assert.equal(options.body.get('code_verifier'),'verifier');if(method==='client_secret_basic'){assert.equal(options.headers.Authorization,'Basic '+Buffer.from('admin:synthetic-secret').toString('base64'));assert.equal(options.body.has('client_secret'),false);}else assert.equal(options.body.get('client_secret'),'synthetic-secret');return {ok:true,json:async()=>({id_token:'fixture'})};});assert.equal(await exchange('code','verifier'),'fixture');}
+});

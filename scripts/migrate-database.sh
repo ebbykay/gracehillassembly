@@ -2,9 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${DATABASE_URL:?Set DATABASE_URL to an isolated development database}"
-if [[ "${GRACEHILL_MIGRATION_TARGET:-}" != "development" ]]; then
-  echo "Refusing migration without explicit development target" >&2
+if [[ "${GRACEHILL_MIGRATION_TARGET:-}" != "development" && "${GRACEHILL_MIGRATION_TARGET:-}" != "authenticated-staging" ]]; then
+  echo "Refusing migration without explicit development or authenticated-staging target" >&2
   exit 1
+fi
+if [[ "${GRACEHILL_MIGRATION_TARGET:-}" == "authenticated-staging" && "${GRACEHILL_STAGING_MIGRATION_APPROVED:-}" != "yes" ]]; then
+  echo "Refusing hosted staging migration without explicit approval" >&2; exit 1
 fi
 # Use one psql session and a session advisory lock for all migrations.
 # Migration files own their transactions. Record each checksum in the same transaction.
