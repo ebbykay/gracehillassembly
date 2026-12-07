@@ -150,3 +150,5 @@ test('enquiry form submits only after delivery is configured',async({page})=>{
  await expect(page.locator('#enquiry-status')).toContainText('fixture-reference');
  expect(submitted).toMatchObject({email:'visitor@example.com',consent:true,message:'Test enquiry'});
 });
+
+test('service teams reflect four church departments',async({page})=>{await page.goto('/ministries.html');await expect(page.locator('#service-teams h3')).toHaveText(['Administration','Media and Tech','Protocol','Finance']);await page.goto('/contact.html');await expect(page.getByRole('heading',{name:'Prayer and pastoral care'})).toHaveCount(0);});
