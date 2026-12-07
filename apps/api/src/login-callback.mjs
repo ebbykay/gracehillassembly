@@ -20,6 +20,7 @@ export function createIdVerifier(config,keys=createRemoteJWKSet(new URL(config.j
  return {issuer:payload.iss,subject:payload.sub};
  };
 }
+const knownRoles=new Set(['editor','publisher','membership','finance','finance_approver','ministry','pastoral','auditor','administrator','communications','communications_approver']);
 export function createLoginService({config,attempts,identities,sessions,exchange,verifyId}){
  return Object.freeze({
  async begin(){
@@ -33,7 +34,7 @@ export function createLoginService({config,attempts,identities,sessions,exchange
  const token=await exchange(code,attempt.verifier);
  const claims=await verifyId(token,attempt.nonce);
  const identity=await identities.resolve(claims.issuer,claims.subject);
- if(!identity)return null;
+ if(!identity||!Array.isArray(identity.roles)||!identity.roles.some(role=>knownRoles.has(role)))return null;
  if(previousSession)await sessions.revoke(previousSession);
  const session=await sessions.create(identity.subject);
  if(!session)return null;
