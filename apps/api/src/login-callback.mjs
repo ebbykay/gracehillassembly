@@ -20,7 +20,7 @@ export function createIdVerifier(config,keys=createRemoteJWKSet(new URL(config.j
  return {issuer:payload.iss,subject:payload.sub};
  };
 }
-const knownRoles=new Set(['editor','publisher','membership','finance','finance_approver','ministry','pastoral','auditor','administrator','communications','communications_approver']);
+const knownRoles=new Set(['editor','publisher','membership','finance','finance_approver','ministry','pastoral','auditor','administrator','communications','communications_approver','enquiry_officer','enquiry_manager']);
 export function createLoginService({config,attempts,identities,sessions,exchange,verifyId}){
  return Object.freeze({
  async begin(){
