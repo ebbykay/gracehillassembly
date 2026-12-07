@@ -12,12 +12,19 @@ export function nextAllNight(today, exceptions = {}) {
     const friday = last.toISOString().slice(0, 10);
     if (friday >= today) return [friday, ...moved].sort()[0];
   }
+  }
+  update();setInterval(update,60000);
 }
 
+// Before 04:00 GMT the previous night's service may still be underway.
+export function serviceCalendarDay(now) {
+ return new Date(now.getTime()-4*3600000).toISOString().slice(0,10);
+}
 if (typeof document !== 'undefined') {
   const format = new Intl.DateTimeFormat('en-GB', {dateStyle: 'full', timeZone: 'Africa/Accra'});
+  function update(){
   for (const el of document.querySelectorAll('[data-next-all-night]')) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = serviceCalendarDay(new Date());
     const date = nextAllNight(today, JSON.parse(el.dataset.nextAllNight));
     el.textContent = 'Next service · ' + format.format(new Date(date + 'T00:00:00Z'));
   }
