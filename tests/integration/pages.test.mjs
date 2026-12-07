@@ -47,7 +47,8 @@ test('last Friday recurrence handles rollover, leap year, cancellation and resch
  const date=(now,overrides)=>nextAllNight(new Date(now),overrides).toISOString().slice(0,10);
  assert.equal(date('2026-12-06T12:00:00Z'),'2026-12-25');
  assert.equal(date('2026-12-25T23:59:00Z'),'2026-12-25');
- assert.equal(date('2026-12-26T00:00:00Z'),'2027-01-29');
+ assert.equal(date('2026-12-26T04:00:00Z'),'2027-01-29');
+ assert.equal(date('2026-12-26T03:59:00Z'),'2026-12-25');
  assert.equal(date('2028-02-01T00:00:00Z'),'2028-02-25');
  assert.equal(date('2026-12-06T00:00:00Z',{'2026-12':null}),'2027-01-29');
  assert.equal(date('2026-12-06T00:00:00Z',{'2026-12':'2026-12-18'}),'2026-12-18');
