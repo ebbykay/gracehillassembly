@@ -52,3 +52,8 @@ test('last Friday recurrence handles rollover, leap year, cancellation and resch
  assert.equal(date('2026-12-06T00:00:00Z',{'2026-12':null}),'2027-01-29');
  assert.equal(date('2026-12-06T00:00:00Z',{'2026-12':'2026-12-18'}),'2026-12-18');
 });
+
+test('confirmed evening schedules and founding date are rendered',()=>{
+ for(const page of ['index','events']){const html=fs.readFileSync('dist/'+page+'.html','utf8');assert.match(html,/Last Friday of every month, 9:00 pm/);assert.match(html,/Wednesday, 9:00 pm \(online\)/);assert.match(html,/Sunday after service \(in person\)/);}
+ assert.match(fs.readFileSync('dist/about.html','utf8'),/founded on 1 January 2022/);
+});
