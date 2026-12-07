@@ -5,11 +5,12 @@
     "end": "11:00"
   },
   "school": {
-    "wednesday": "Wednesday evening (online)",
-    "sunday": "Sunday after service"
+    "wednesday": "Wednesday, 9:00 pm (online)",
+    "sunday": "Sunday after service (in person)"
   },
   "allNight": {
     "rule": "last-friday",
-    "overrides": {}
+    "overrides": {},
+    "start": "21:00"
   }
 }
