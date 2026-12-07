@@ -19,5 +19,5 @@
   }
  }
  buttons.forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.filter;buttons.forEach(x=>{x.setAttribute('aria-pressed',String(x===b));x.classList.toggle('active',x===b)});render()}));
- fetch('data/programmes.json').then(r=>{if(!r.ok)throw Error('load');return r.json()}).then(data=>{if(!Array.isArray(data))throw Error('format');records=data.filter(e=>e&&e.published===true&&typeof e.title==='string'&&typeof e.description==='string'&&Number.isFinite(Date.parse(e.start))&&Number.isFinite(Date.parse(e.end))&&Date.parse(e.end)>=Date.parse(e.start));render()}).catch(()=>{failed=true;render()});
+ (window.gracehillPublicContent||((kind,fallback)=>fallback()))('programmes',()=>fetch('data/programmes.json').then(r=>{if(!r.ok)throw Error('load');return r.json()})).then(data=>{if(!Array.isArray(data))throw Error('format');records=data.filter(e=>e&&e.published===true&&typeof e.title==='string'&&typeof e.description==='string'&&Number.isFinite(Date.parse(e.start))&&Number.isFinite(Date.parse(e.end))&&Date.parse(e.end)>=Date.parse(e.start));render()}).catch(()=>{failed=true;render()});
 })();
