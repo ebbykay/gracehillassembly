@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createApp} from '../../apps/api/src/app.mjs';
+import {calendarMonth,lastFriday} from '../../apps/api/src/service-calendar.mjs';
+import {createCalendarHttp} from '../../apps/api/src/calendar-http.mjs';
+test('confirmed recurring services and approved exceptions',()=>{
+ assert.equal(lastFriday('2026-12'),'2026-12-25');
+ const december=calendarMonth('2026-12');
+ assert.ok(december.some(e=>e.date==='2026-12-06'&&e.start==='08:30'&&e.end==='11:00'));
+ assert.ok(december.some(e=>e.date==='2026-12-09'&&e.start==='21:00'&&e.end===null));
+ assert.equal(december.filter(e=>e.overnight).length,1);
+ const pending={service_month:'2026-12-01',proposed_date:'2027-01-02',published:false};
+ assert.equal(calendarMonth('2026-12',[pending]).find(e=>e.overnight).date,'2026-12-25');
+ const approved={...pending,published:true,published_date:'2027-01-02'};
+ assert.equal(calendarMonth('2026-12',[approved]).filter(e=>e.overnight).length,0);
+ assert.ok(calendarMonth('2027-01',[approved]).some(e=>e.overnight&&e.date==='2027-01-02'));
+ assert.equal(calendarMonth('2026-12',[{...pending,published:true,published_cancelled:true}]).filter(e=>e.overnight).length,0);
+});
+test('calendar editing and publication require separate permissions and trusted origin',async t=>{
+ const calls=[];const store={list:async()=>[],draft:async(...args)=>{calls.push(args);return {revision:1}},publish:async()=>({revision:2})};
+ const handler=createCalendarHttp({store,origin:'https://admin.example',resolvePrincipal:async req=>req.headers['x-role']?{subject:'fixture',roles:[req.headers['x-role']]}:null});
+ const server=createApp({adminAuth:handler});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(r=>server.close(r)));
+ const url='http://127.0.0.1:'+server.address().port+'/api/admin/service-calendar';
+ const post=(role,d,origin='https://admin.example')=>fetch(url,{method:'POST',headers:{Origin:origin,'x-role':role,'Content-Type':'application/json'},body:JSON.stringify(d)});
+ const draft={month:'2026-12',revision:0,action:'draft',date:'2026-12-18',cancelled:false};
+ assert.equal((await fetch(url+'?month=2026-12')).status,401);
+ assert.equal((await post('finance',draft)).status,403);
+ assert.equal((await post('publisher',draft)).status,403);
+ assert.equal((await post('editor',draft,'https://other.example')).status,403);
+ assert.equal((await post('editor',{...draft,date:'2026-02-31'})).status,400);
+ assert.equal((await post('editor',draft)).status,200);
+ assert.equal(calls[0][0],'2026-12-01');
+ assert.equal((await post('editor',{...draft,action:'publish',revision:1})).status,403);
+ assert.equal((await post('publisher',{...draft,action:'publish',revision:1})).status,200);
+});
