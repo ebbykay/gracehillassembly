@@ -56,3 +56,5 @@ jobs:
       - run: node --test tests/integration/hosted-admin-config.test.mjs
 
       - run: node --test tests/integration/enquiry-http.test.mjs
+
+      - run: node --test tests/integration/service-calendar.test.mjs
