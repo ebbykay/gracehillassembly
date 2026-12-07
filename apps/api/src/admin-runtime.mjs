@@ -47,5 +47,5 @@ export function createAdminRuntime(config,db,identities){
  const operationWorkspace=createOperationsWorkspace({resolvePrincipal,assets:operationAssets});
  const workspace=createProgrammeWorkspace({store,resolvePrincipal,assets});
  const commandCentre=createCommandCentreWorkspace({resolvePrincipal});
- return async(req,res,url,send)=>await commandCentre(req,res,url,send)||await auth(req,res,url,send)||await operationWorkspace(req,res,url,send)||await workspace(req,res,url,send)||await programmes(req,res,url,send)||await membership(req,res,url,send)||await operations(req,res,url,send);
+ return async(req,res,url,send)=>{if(req.method==='GET'&&url.pathname==='/admin'){res.setHeader('Location','/admin/');send(303,{});return true;}return await commandCentre(req,res,url,send)||await auth(req,res,url,send)||await operationWorkspace(req,res,url,send)||await workspace(req,res,url,send)||await programmes(req,res,url,send)||await membership(req,res,url,send)||await operations(req,res,url,send);};
 }
