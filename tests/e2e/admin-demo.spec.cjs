@@ -35,3 +35,5 @@ test('finance form updates summary without external writes',async({page})=>{
  await expect(page.locator('tbody')).toContainText('Demo expense fixture');
  await expect(page.locator('.demo-insights')).toContainText('300');
 });
+
+test('department hub reflects confirmed structure and official branding',async({page})=>{await page.goto(origin+'/#dashboard');await expect(page.locator('.department-hub-card h3')).toHaveText(['Administration','Media and Tech','Protocol','Finance']);for(const selector of ['img.brand-monogram','img.hero-watermark']){const logo=page.locator(selector);await expect(logo).toHaveAttribute('src','gracehill_logo.jpg');await expect.poll(()=>logo.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);}await page.locator('.department-hub-card').filter({hasText:'Protocol'}).getByRole('button',{name:'Team coordination'}).click();await expect(page.locator('h1')).toHaveText('Ministry Management');});
