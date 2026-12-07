@@ -15,7 +15,7 @@ for (const name of publicPages) {
   sitemapEntries.push('  <url><loc>' + canonical + '</loc></url>');
   let source = fs.readFileSync('apps/website/'+name+'.html','utf8');
   if (!source.includes('<!-- SITE_HEADER -->') || !source.includes('<!-- SITE_FOOTER -->')) throw new Error('Missing layout slots: '+name);
-  source = source.replace('</head>', '    <link rel="canonical" href="' + canonical + '">\n</head>');
+  source = source.replace('</head>', '    <link rel="icon" href="gracehill_logo.jpg">\n    <link rel="canonical" href="' + canonical + '">\n</head>');
   const activeHeader = header.replace('href="'+name+'.html">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>', 'href="'+name+'.html" class="active" aria-current="page">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>');
   source = source.replace('<!-- SITE_HEADER -->',activeHeader).replace('<!-- SITE_FOOTER -->',footer);
   source = source.replace(/{{([A-Z_]+)}}/g, (_, key) => {
@@ -35,7 +35,7 @@ const sitemap = [
 fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap);
 fs.cpSync('packages/ui/css',path.join(out,'css'),{recursive:true,filter:p=>!p.endsWith('/administration.css')&&!p.endsWith('\\administration.css')});
 fs.cpSync('packages/shared/js',path.join(out,'js'),{recursive:true,filter:p=>!['administration.js','service-planning-demo.js','membership-demo.js','operations-demo.js'].includes(path.basename(p))});
-fs.copyFileSync('assets/branding/gracehill-logo.png',path.join(out,'gracehill-logo.png'));
+fs.copyFileSync('assets/branding/gracehill_logo.jpg',path.join(out,'gracehill_logo.jpg'));
 fs.mkdirSync(path.join(out,'data'),{recursive:true});
 const programmes=JSON.parse(fs.readFileSync('apps/website/data/programmes.json','utf8'));
 if(!Array.isArray(programmes)) throw new Error('Invalid programme data');

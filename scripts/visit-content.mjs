@@ -23,14 +23,12 @@ export function visitContent(exceptions) {
   const sunday = 'Sunday service · ' + escape(visit.sunday);
   const address = escape(visit.address);
   const directions = 'https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(visit.address);
-  const changes = Object.entries(exceptions).sort().map(([month, date]) =>
-    '<li>' + month + ' service: ' + (date === 'cancelled' ? date : 'moved to ' + date) + '</li>');
   return {
     SUNDAY: sunday, ADDRESS: address, DIRECTIONS: directions,
     GATHERINGS: '<div class="event-item"><h3>Sunday service</h3><p>' + escape(visit.sunday) + '</p></div>' +
       '<div class="event-item"><h3>School of Ministry</h3><p>' + escape(visit.school) + '</p></div>' +
       '<div class="event-item"><h3>All-Night Encounter</h3><p>' + escape(visit.allNight) + '</p>' +
       '<p data-next-all-night="' + escape(JSON.stringify(exceptions)) + '"></p>' +
-      (changes.length ? '<details><summary>Schedule changes</summary><ul>' + changes.join('') + '</ul></details>' : '') + '</div>'
+      '</div>'
   };
 }

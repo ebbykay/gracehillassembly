@@ -41,7 +41,7 @@ test('about page presents church purpose and beliefs',async({page})=>{
  await expect(page.locator('main h1')).toHaveText('About Gracehill Assembly');
  await expect(page.locator('.vision-card h3')).toHaveText('Our Vision');
  await expect(page.locator('.mission-card h3')).toHaveText('Our Mission');
- await expect(page.locator('.belief-item')).toHaveCount(6);
+ await expect(page.locator('.belief-item')).toHaveCount(4);
  await expect(page.locator('.timeline')).toHaveCount(0);
  await page.getByRole('link',{name:'Plan Your Visit'}).click();
  await expect(page).toHaveURL(/contact\.html$/);
@@ -51,8 +51,8 @@ test('ministries category navigation and participation',async({page})=>{
  await page.goto('/ministries.html');
  await expect(page.locator('main h1')).toHaveText('Our Ministries');
  await expect(page.getByRole('navigation',{name:'Ministry categories'}).locator('a')).toHaveCount(5);
- await expect(page.locator('.ministry-card')).toHaveCount(8);
- await expect(page.locator('.age-card')).toHaveCount(3);
+ await expect(page.locator('.ministry-card')).toHaveCount(9);
+ await expect(page.locator('.age-card')).toHaveCount(2);
  await expect(page.getByRole('heading',{name:/Prison Ministry|Hospital Visitation/})).toHaveCount(0);
  await expect(page.locator('main a[href="#"]')).toHaveCount(0);
  await page.getByRole('link',{name:'Ask About Serving'}).click();
@@ -86,9 +86,11 @@ test('media search and format filters exclude drafts and unsafe URLs',async({pag
 });
 
 test('contact page protects personal information and supports keyboard FAQ navigation',async({page})=>{
+ await page.route('**/public/enquiries',route=>route.fulfill({json:{available:false}}));
  await page.goto('/contact.html');
+ await expect(page.locator('#enquiry-form button[type=submit]')).toBeDisabled();
  await expect(page.locator('main h1')).toHaveText('Get in Touch');
- await expect(page.locator('main form, main input, main textarea')).toHaveCount(0);
+ await expect(page.locator('#enquiry-form')).toHaveCount(1);
  await expect(page.locator('main iframe')).toHaveCount(0);
  const question=page.getByText('When should I arrive for service?',{exact:true});
  await question.focus();
@@ -129,3 +131,22 @@ test('sitemap and page metadata describe the same six public destinations', asyn
 });
 
 test('online worship platform links are available',async({page})=>{await page.goto('/media.html');for(const name of ['YouTube Live','Facebook Live','TikTok Live','Instagram Live'])await expect(page.locator('#live-service').getByRole('link',{name})).toHaveAttribute('href',/^https:\/\//);});
+
+test('campus ministry belongs to outreach',async({page})=>{await page.goto('/ministries.html');await expect(page.locator('#outreach').getByRole('heading',{name:'Campus Ministries'})).toBeVisible();await expect(page.locator('#age-groups').getByRole('heading',{name:'Campus Ministries'})).toHaveCount(0);});
+
+test('enquiry form submits only after delivery is configured',async({page})=>{
+ let submitted;
+ await page.route('**/public/enquiries',async route=>{
+  if(route.request().method()==='POST'){submitted=route.request().postDataJSON();await route.fulfill({status:202,json:{reference:'fixture-reference',receiptAccepted:true}});}
+  else await route.fulfill({json:{available:true}});
+ });
+ await page.goto('/contact.html');
+ await expect(page.locator('#enquiry-form button[type=submit]')).toBeEnabled();
+ await page.locator('#enquiry-name').fill('Synthetic Visitor');
+ await page.locator('#enquiry-email').fill('visitor@example.com');
+ await page.locator('#enquiry-message').fill('Test enquiry');
+ await page.locator('input[name=consent]').check();
+ await page.locator('#enquiry-form button[type=submit]').click();
+ await expect(page.locator('#enquiry-status')).toContainText('fixture-reference');
+ expect(submitted).toMatchObject({email:'visitor@example.com',consent:true,message:'Test enquiry'});
+});

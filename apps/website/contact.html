@@ -30,13 +30,13 @@
 <article class="contact-info-card"><h3>Prayer and pastoral care</h3><p>Online prayer requests are not available. Arrange a private conversation with the church before sharing personal or sensitive information.</p></article>
 <article class="contact-info-card"><h3>Ministry participation</h3><p>Explore ministry opportunities and ask the church how to get involved.</p><a href="ministries.html" class="btn btn-outline">Explore Ministries</a></article>
 </div>
-<div class="contact-privacy"><h2>Online enquiries</h2><p>Online message and prayer request forms are not yet available. This page does not collect or submit your enquiry. External services have their own privacy practices.</p></div>
+<section class="contact-privacy" aria-labelledby="enquiry-heading"><h2 id="enquiry-heading">Send an enquiry</h2><p>For general questions only. Please do not include sensitive personal information or private prayer requests. Your name, email and message will be shared with the church and its email delivery provider to respond to your enquiry.</p><form id="enquiry-form"><fieldset disabled><label for="enquiry-name">Name</label><input id="enquiry-name" name="name" autocomplete="name" maxlength="100" required><label for="enquiry-email">Email</label><input id="enquiry-email" name="email" type="email" autocomplete="email" maxlength="254" required><label for="enquiry-message">Message</label><textarea id="enquiry-message" name="message" maxlength="1500" rows="5" required></textarea><div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><label class="enquiry-consent"><input name="consent" type="checkbox" required> I agree to share these details with the church for a response.</label><button class="btn" type="submit">Send enquiry</button></fieldset></form><p id="enquiry-status" role="status" aria-live="polite">Checking online enquiry availability…</p></section>
 </div></section>
 <section class="section section-light"><div class="container">
 <div class="section-title"><h2>Frequently asked questions</h2></div>
 <div class="contact-faq">
 <details><summary>When should I arrive for service?</summary><p>{{SUNDAY}}.</p><a href="events.html">Explore programmes</a></details>
-<p>Everyone is welcome at Gracehill Assembly. Join us as you are.</p>
+<details><summary>Who is welcome at Gracehill?</summary><p>Everyone is welcome at Gracehill Assembly. Join us as you are.</p></details>
 <details><summary>Is parking or accessible seating available?</summary><p>Please confirm parking, wheelchair access and any assistance requirements before travelling.</p></details>
 <details><summary>Are there programmes for children?</summary><p>See the Ministries page and confirm current age groups and arrangements with the church.</p><a href="ministries.html#age-groups">Explore ministries for all ages</a></details>
 <details><summary>How do I become a member?</summary><p>Ask the church directly about its current membership process.</p></details>
@@ -45,5 +45,6 @@
 <!-- SITE_FOOTER -->
 <script src="js/theme.js"></script>
 <script src="js/main.js"></script>
+<script src="js/contact-enquiry.js" defer></script>
 </body>
 </html>
