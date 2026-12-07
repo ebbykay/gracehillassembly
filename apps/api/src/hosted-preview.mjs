@@ -3,7 +3,7 @@ import {createContactEnquiry} from './contact-enquiry.mjs';
 import {serveLeadersLogin} from './leaders-login.mjs';
 import {createServer} from 'node:http';
 import {randomUUID} from 'node:crypto';
-export function createHostedPreview({dbHealth=async()=> 'not_configured',contact=null}={}){
+export function createHostedPreview({dbHealth=async()=> 'not_configured',contact=null,privateAuth=null}={}){
  const enquiries=createContactEnquiry(contact),publication=createPublicContent();
  return createServer(async(req,res)=>{
  res.setHeader('Content-Type','application/json; charset=utf-8');
@@ -12,7 +12,8 @@ export function createHostedPreview({dbHealth=async()=> 'not_configured',contact
  res.setHeader('Strict-Transport-Security','max-age=31536000');
  res.setHeader('X-Request-Id',randomUUID());
  const send=(status,body)=>{res.statusCode=status;res.end(JSON.stringify(body));};
- const path=new URL(req.url,'http://localhost').pathname;
+ const url=new URL(req.url,'http://localhost'),path=url.pathname;
+ if(privateAuth){try{if(await privateAuth(req,res,url,send))return;}catch{send(500,{error:'internal_error'});return;}}
  if(await publication(req,res,path,send)||await enquiries(req,res,path,send))return;
  if(serveLeadersLogin(req,res,path))return;
  if(req.method==='GET'&&['/admin','/admin/','/admin/operations','/admin/programmes','/admin/enquiries'].includes(path)){res.setHeader('Location','/admin/login');return send(303,{});}

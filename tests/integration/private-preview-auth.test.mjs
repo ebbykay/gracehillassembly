@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createHostedPreview} from '../../apps/api/src/hosted-preview.mjs';
+import {createPrivatePreviewAuth} from '../../apps/api/src/private-preview-auth.mjs';
+test('private preview is opt-in, protects pages and cannot reach operational APIs',async t=>{
+ assert.equal(await createPrivatePreviewAuth(''),null);
+ await assert.rejects(()=>createPrivatePreviewAuth('weak'));
+ let time=0;const password='synthetic-password-for-ci-only';
+ const privateAuth=await createPrivatePreviewAuth(password,{now:()=>time});
+ const s=createHostedPreview({privateAuth});s.listen(0,'127.0.0.1');await once(s,'listening');t.after(()=>new Promise(r=>s.close(r)));
+ const base='http://127.0.0.1:'+s.address().port;
+ const get=(path,token)=>fetch(base+path,{redirect:'manual',headers:token?{Cookie:token}:{}});
+ const post=(path,value,token,origin='https://gracehill-api-staging.onrender.com')=>fetch(base+path,{method:'POST',redirect:'manual',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded',...(token?{Cookie:token}:{})},body:new URLSearchParams({password:value})});
+ assert.equal((await get('/admin/')).status,303);
+ assert.match(await (await get('/admin/login')).text(),/action="\/auth\/preview-login"/);
+ assert.equal((await post('/auth/preview-login',password,null,'https://wrong.example')).status,403);
+ assert.equal((await post('/auth/preview-login','wrong')).status,401);
+ const login=await post('/auth/preview-login',password);assert.equal(login.status,303);
+ const header=login.headers.get('set-cookie');assert.match(header,/Secure; HttpOnly; SameSite=Strict/);const token=header.split(';')[0];
+ assert.equal((await get('/admin/',token)).status,200);
+ assert.equal((await get('/admin/js/administration.js',token)).status,200);
+ assert.equal((await get('/api/admin/enquiries',token)).status,404);
+ assert.equal((await get('/admin/operations',token)).status,303);
+ assert.equal((await post('/auth/logout','',token)).status,303);
+ assert.equal((await get('/admin/',token)).status,303);
+ const second=(await post('/auth/preview-login',password)).headers.get('set-cookie').split(';')[0];time+=900001;assert.equal((await get('/admin/',second)).status,303);
+});
