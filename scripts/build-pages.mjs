@@ -15,7 +15,7 @@ for (const name of publicPages) {
   sitemapEntries.push('  <url><loc>' + canonical + '</loc></url>');
   let source = fs.readFileSync('apps/website/'+name+'.html','utf8');
   if (!source.includes('<!-- SITE_HEADER -->') || !source.includes('<!-- SITE_FOOTER -->')) throw new Error('Missing layout slots: '+name);
-  source = source.replace('</head>', '    <link rel="icon" type="image/jpeg" href="gracehill_logo.jpg">\n    <link rel="canonical" href="' + canonical + '">\n</head>');
+  source = source.replace('</head>', '    <link rel="icon" href="gracehill_logo.jpg">\n    <link rel="canonical" href="' + canonical + '">\n</head>');
   const activeHeader = header.replace('href="'+name+'.html">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>', 'href="'+name+'.html" class="active" aria-current="page">'+({index:'Home',about:'About',ministries:'Ministries',events:'Events',media:'Media',contact:'Contact'}[name])+'</a>');
   source = source.replace('<!-- SITE_HEADER -->',activeHeader).replace('<!-- SITE_FOOTER -->',footer);
   source = source.replace(/{{([A-Z_]+)}}/g, (_, key) => {
