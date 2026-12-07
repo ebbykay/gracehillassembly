@@ -16,7 +16,7 @@ export function renderOperationsWorkspace(p){
  const visible=resources.filter(([key,,read])=>can(p,read)||(key==='media-resources'&&can(p,'media:publish')));
  const permissions=['finance:approve','media:publish','communications:approve'].filter(x=>can(p,x));
  const nav=visible.map(([key,label,,write])=>'<button type="button" data-resource="'+key+'" data-write="'+can(p,write)+'">'+esc(label)+'</button>').join('');
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Operations | Gracehill</title><link rel="stylesheet" href="/admin/operations.css"><script defer src="/admin/operations.js"></script></head><body><header><a href="/admin/">Gracehill Assembly</a><span>Authenticated operations</span><form method="post" action="/auth/logout"><button>Sign out</button></form></header><main data-permissions="'+esc(permissions.join(' '))+'"><aside><h2>Workspaces</h2>'+nav+'</aside><section><h1 id="workspace-title">Operations workspace</h1><p>Development environment. Use authorised synthetic fixtures only.</p><p id="notice" role="status" aria-live="polite"></p><div id="workspace"></div></section></main></body></html>';
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Operations | Gracehill</title><link rel="stylesheet" href="/admin/operations.css"><script defer src="/admin/operations.js"></script><link rel="icon" type="image/jpeg" href="/admin/gracehill_logo.jpg"></head><body><header><a class="workspace-brand" href="/admin/"><img src="/admin/gracehill_logo.jpg" alt="" width="44" height="44">Gracehill Assembly</a><span>Authenticated operations</span><form method="post" action="/auth/logout"><button>Sign out</button></form></header><main data-permissions="'+esc(permissions.join(' '))+'"><aside><h2>Workspaces</h2>'+nav+'</aside><section><h1 id="workspace-title">Operations workspace</h1><p>Development environment. Use authorised synthetic fixtures only.</p><p id="notice" role="status" aria-live="polite"></p><div id="workspace"></div></section></main></body></html>';
 }
 export function createOperationsWorkspace({resolvePrincipal,assets}){
  return async(req,res,url,send)=>{
@@ -25,7 +25,7 @@ export function createOperationsWorkspace({resolvePrincipal,assets}){
  const p=await resolvePrincipal(req);
  if(!p){res.setHeader('Location','/admin/login');send(303,{});return true;}
  if(!resources.some(([k,,read])=>can(p,read)||(k==='media-resources'&&can(p,'media:publish')))){send(403,{error:'forbidden'});return true;}
- res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+ res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
  res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
  const asset=assets[url.pathname];res.setHeader('Content-Type',asset?asset.type:'text/html; charset=utf-8');res.end(asset?asset.body:renderOperationsWorkspace(p));return true;
  };
