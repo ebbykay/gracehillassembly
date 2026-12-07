@@ -6,11 +6,18 @@ export function createCodeExchange(config,fetcher=fetch){
  const endpoint=new URL(config.tokenEndpoint);
  if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password||endpoint.hash||endpoint.search)throw Error('Invalid token endpoint');
  return async(code,verifier)=>{
- const response=await fetcher(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(5000),headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:new URLSearchParams({grant_type:'authorization_code',client_id:config.clientId,redirect_uri:config.redirectUri,code,code_verifier:verifier})});
+ const headers={'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'};
+ const body=new URLSearchParams({grant_type:'authorization_code',client_id:config.clientId,redirect_uri:config.redirectUri,code,code_verifier:verifier});
+ if(config.tokenAuthMethod==='client_secret_basic'){
+  const encoded=v=>new URLSearchParams({v}).toString().slice(2);
+  headers.Authorization='Basic '+Buffer.from(encoded(config.clientId)+':'+encoded(config.clientSecret)).toString('base64');
+  body.delete('client_id');
+ }else if(config.tokenAuthMethod==='client_secret_post')body.set('client_secret',config.clientSecret);
+ const response=await fetcher(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(5000),headers,body});
  if(!response.ok)throw Error('Code exchange failed');
- const body=await response.json();
- if(typeof body.id_token!=='string'||body.id_token.length>16384)throw Error('Missing identity token');
- return body.id_token;
+ const payload=await response.json();
+ if(typeof payload.id_token!=='string'||payload.id_token.length>16384)throw Error('Missing identity token');
+ return payload.id_token;
  };
 }
 export function createIdVerifier(config,keys=createRemoteJWKSet(new URL(config.jwks),{timeoutDuration:3000})){
