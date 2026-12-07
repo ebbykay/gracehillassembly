@@ -16,7 +16,7 @@ export function readHostedAdminSettings(env=process.env){
 export async function verifyHostedAdminDatabase(db,issuer){
  const {rows:[role]}=await db.query("SELECT pg_has_role(current_user,'gracehill_runtime','member') AS runtime, rolsuper OR rolcreaterole OR rolcreatedb OR rolbypassrls AS elevated FROM pg_roles WHERE rolname=current_user");
  if(!role?.runtime||role.elevated)throw Error('Restricted database role required');
- const tables=['identities','identity_roles','admin_sessions','login_attempts','audit_events','programmes','members','households','attendance_services','ministries','ministry_assignments','finance_entries','finance_budgets','media_resources','care_followups','announcements'];
+ const tables=['identities','identity_roles','admin_sessions','login_attempts','audit_events','programmes','members','households','attendance_services','attendance_entries','ministries','ministry_assignments','finance_entries','finance_budgets','media_resources','care_followups','announcements'];
  const {rows:[check]}=await db.query("SELECT bool_and(to_regclass('gracehill.'||name) IS NOT NULL) AS complete FROM unnest($1::text[]) AS t(name)",[tables]);
  if(!check?.complete)throw Error('Administrative database migrations incomplete');
  const {rows:[approved]}=await db.query("SELECT EXISTS(SELECT 1 FROM gracehill.identities i JOIN gracehill.identity_roles r ON r.identity_id=i.id WHERE i.issuer=$1 AND i.enabled=true) AS approved",[issuer]);
