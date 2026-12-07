@@ -98,7 +98,30 @@ function insights(key){
  else {item('Total sample records',rows.length);groups(2);}
  a.append(list);return a;
 }
+const pageDesign={
+ membership:{group:'Administration',headline:'People directory',detail:'Profiles, households and membership records',focus:'Member profiles',records:'Membership register'},
+ attendance:{group:'Administration',headline:'Participation overview',detail:'Service registers and attendance trends',focus:'Attendance registers',records:'Service attendance records'},
+ events:{group:'Administration',headline:'Worship and programme studio',detail:'Calendar, service outlines and editorial review',focus:'Programme planning',records:'Programme register'},
+ care:{group:'Administration',headline:'Pastoral follow-up desk',detail:'Case references and follow-up coordination',focus:'Follow-up worklist',records:'Pastoral follow-up register'},
+ communications:{group:'Administration',headline:'Communications desk',detail:'Draft, review and organise church announcements',focus:'Announcement pipeline',records:'Communications register'},
+ media:{group:'Media and Tech',headline:'Media resource library',detail:'Organise content and manage publication review',focus:'Media worklist',records:'Media resource register'},
+ ministry:{group:'Protocol',headline:'Teams and coordination',detail:'Coordinate ministry assignments and service support',focus:'Team rosters',records:'Ministry register'},
+ finance:{group:'Finance',headline:'Stewardship overview',detail:'Track sample income, expenses and budget utilisation',focus:'Budget overview',records:'Transaction register'},
+ reports:{group:'Insights and System',headline:'Operational intelligence',detail:'Compare sample indicators across church operations',focus:'Operational reports',records:'Indicator register'},
+ settings:{group:'Insights and System',headline:'System configuration',detail:'Review example preferences and access boundaries',focus:'Configuration overview',records:'Configuration register'}
+};
+function pageBanner(key){
+ const d=pageDesign[key],banner=el('section',undefined,'module-banner'),body=el('div',undefined,'module-banner-copy'),symbol=el('div',undefined,'module-banner-icon');
+ banner.setAttribute('aria-label',d.group+' workspace overview');
+ symbol.append(icon(key));
+ body.append(el('p',d.group,'module-banner-kicker'),el('h2',d.headline),el('p',d.detail));
+ const tools=el('div',undefined,'module-banner-tools');
+ const focus=button('Open '+d.focus.toLowerCase(),()=>{const target=content.querySelector('.demo-planning,.demo-membership,.demo-operations,.demo-insights');if(target){target.scrollIntoView({block:'start'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}});
+ focus.classList.add('module-banner-action');tools.append(focus);
+ banner.append(symbol,body,tools);return banner;
+}
 function workspace(key){
+ content.append(pageBanner(key));
  let metrics=departmentMetrics(key);content.append(metrics);
  let overview=insights(key);content.append(overview);
  const studio=key==='events'?window.createServicePlanningDemo(modules.events.rows):null;
@@ -116,8 +139,8 @@ function workspace(key){
  function open(index){editing=index;inputs.forEach((input,i)=>input.value=index<0?(input.tagName==='SELECT'?input.options[0].value:''):m.rows[index][i]);if(key==='events'&&index<0)inputs[2].value='draft';if(key==='events')inputs[2].readOnly=true;if(['media','care','communications','ministry'].includes(key)){inputs[2].value=index<0?({media:'Draft',care:'Open',communications:'Draft',ministry:'Active'})[key]:m.rows[index][2];inputs[2].disabled=true;}form.hidden=false;inputs[0].focus();}
  function draw(){const newMetrics=departmentMetrics(key);metrics.replaceWith(newMetrics);metrics=newMetrics;if(operations)operations.refresh();if(directory)directory.refresh();if(studio)studio.refresh();const updated=insights(key);overview.replaceWith(updated);overview=updated;tbody.replaceChildren();const q=search.value.toLowerCase();m.rows.forEach((row,i)=>{if(!row.join(' ').toLowerCase().includes(q))return;const tr=el('tr');row.forEach((v,i)=>{const td=el('td');if(m.fields[i]==='Status'||m.fields[i]==='Category'){const badge=el('span',v,'record-status');badge.dataset.status=v.toLowerCase();td.append(badge);}else td.textContent=v;tr.append(td);});const actions=el('td');if(key!=='events'||row[2]==='draft')actions.append(button('Edit',()=>open(i)));if(key==='events'){const next={draft:[['review','Submit for review']],review:[['draft','Return to draft'],['published','Publish sample']],published:[['archived','Archive']]}[row[2]]||[];for(const [status,label] of next)actions.append(button(label,()=>{form.hidden=true;editing=-1;row[2]=status;notice.textContent='Sample status changed to '+status;draw();}));}tr.append(actions);tbody.append(tr);});if(!tbody.children.length){const tr=el('tr'),td=el('td','No matching sample records.');td.colSpan=m.fields.length+1;tr.append(td);tbody.append(tr);}}
  form.addEventListener('submit',e=>{e.preventDefault();const values=inputs.map(i=>i.value.trim());if(values.some(v=>!v))return;if(editing<0)m.rows.push(values);else m.rows[editing].splice(0,m.rows[editing].length,...values);form.hidden=true;notice.textContent='Sample record saved in memory only.';draw();});
- controls.append(search,button(m.action,()=>open(-1)));search.addEventListener('input',draw);panel.append(el('h2','Record management'),el('p','Search, review or update fictional records.','metric-caption'),controls,notice,form,wrap);content.append(panel);draw();
+ controls.append(search,button(m.action,()=>open(-1)));search.addEventListener('input',draw);panel.append(el('h2',pageDesign[key].records),el('p','Search, review or update fictional records.','metric-caption'),controls,notice,form,wrap);content.append(panel);draw();
 }
-function navigate(key,update=true){if(key!=='dashboard'&&!Object.hasOwn(modules,key))key='dashboard';const active=buttons.find(b=>b.dataset.department===key);buttons.forEach(b=>{b.classList.toggle('active',b===active);b.setAttribute('aria-pressed',String(b===active));});title.textContent=active.textContent;document.getElementById('adminCrumb').textContent=active.textContent;content.classList.toggle('command-grid',key==='dashboard');content.classList.toggle('department-grid',key!=='dashboard');document.getElementById('departmentEyebrow').textContent=key==='dashboard'?'CHURCH OPERATIONS':departmentCopy[key][0].toUpperCase();closeMenu();description.textContent=key==='dashboard'?'Your church operations at a glance.':departmentCopy[key][1];content.replaceChildren();if(key==='dashboard')dashboard();else workspace(key);if(update&&location.hash!=='#'+key)history.pushState(null,'','#'+key);title.focus();}
+function navigate(key,update=true){if(key!=='dashboard'&&!Object.hasOwn(modules,key))key='dashboard';const active=buttons.find(b=>b.dataset.department===key);buttons.forEach(b=>{b.classList.toggle('active',b===active);b.setAttribute('aria-pressed',String(b===active));});title.textContent=active.textContent;document.getElementById('adminCrumb').textContent=active.textContent;document.body.dataset.adminModule=key;content.classList.toggle('command-grid',key==='dashboard');content.classList.toggle('department-grid',key!=='dashboard');document.getElementById('departmentEyebrow').textContent=key==='dashboard'?'CHURCH OPERATIONS':departmentCopy[key][0].toUpperCase();closeMenu();description.textContent=key==='dashboard'?'Your church operations at a glance.':departmentCopy[key][1];content.replaceChildren();if(key==='dashboard')dashboard();else workspace(key);if(update&&location.hash!=='#'+key)history.pushState(null,'','#'+key);title.focus();}
 buttons.forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.department)));window.addEventListener('hashchange',()=>navigate(location.hash.slice(1),false));navigate(location.hash.slice(1)||'dashboard',false);
 })();
