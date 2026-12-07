@@ -60,3 +60,5 @@ jobs:
       - run: node --test tests/integration/service-calendar.test.mjs
 
       - run: node --test tests/integration/public-content.test.mjs
+
+      - run: node --test tests/integration/private-preview-auth.test.mjs
