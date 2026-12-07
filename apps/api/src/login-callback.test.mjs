@@ -20,8 +20,10 @@ test('code exchange posts verifier and disallows redirects',async()=>{
 });
 test('callback consumes attempt before exchange and activates mapped session once',async()=>{
  let consumed=false,created=0;
- const service=createLoginService({config,attempts:{consume:async()=>{if(consumed)return null;consumed=true;return {nonce:'nonce',verifier:'verifier'};}},exchange:async()=>{assert.ok(consumed);return 'token';},verifyId:async()=>({issuer:config.issuer,subject:'fixture'}),identities:{resolve:async()=>({subject:'mapped-id'})},sessions:{create:async id=>{assert.equal(id,'mapped-id');created++;return 'a'.repeat(43);}}});
+ const service=createLoginService({config,attempts:{consume:async()=>{if(consumed)return null;consumed=true;return {nonce:'nonce',verifier:'verifier'};}},exchange:async()=>{assert.ok(consumed);return 'token';},verifyId:async()=>({issuer:config.issuer,subject:'fixture'}),identities:{resolve:async()=>({subject:'mapped-id',roles:['membership']})},sessions:{create:async id=>{assert.equal(id,'mapped-id');created++;return 'a'.repeat(43);}}});
  const input={code:'code',state:'state',browser:'browser'};
  const result=await service.complete(input);assert.equal(result.cookies.length,2);assert.match(result.cookies[1],/HttpOnly/);
  assert.equal(await service.complete(input),null);assert.equal(created,1);
 });
+
+test('identity without assigned role cannot start an admin session',async()=>{const service=createLoginService({config,attempts:{consume:async()=>({nonce:'nonce',verifier:'verifier'})},exchange:async()=> 'token',verifyId:async()=>({issuer:config.issuer,subject:'fixture'}),identities:{resolve:async()=>({subject:'mapped-id',roles:[]})},sessions:{create:async()=>{throw Error('must not create session')}}});assert.equal(await service.complete({code:'code',state:'state',browser:'browser'}),null);});
