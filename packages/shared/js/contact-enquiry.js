@@ -11,7 +11,7 @@
    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
    const result=await r.json();
    if(!r.ok)throw Error('not accepted');
-   status.textContent='Enquiry accepted for delivery. Reference: '+result.reference+(result.receiptAccepted?' — email acknowledgement accepted for delivery.':' — email acknowledgement could not be sent.');
+   status.textContent=(result.stored?'Enquiry recorded. Reference: ':'Enquiry accepted for delivery. Reference: ')+result.reference+(result.notificationAccepted===false?' — administrator email notification could not be sent.':'')+(result.receiptAccepted?' — email acknowledgement accepted for delivery.':' — email acknowledgement could not be sent.');
    form.reset();
   }catch{status.textContent='Delivery could not be confirmed. Please contact the church directly before retrying.';}
   finally{fields.disabled=false;}
