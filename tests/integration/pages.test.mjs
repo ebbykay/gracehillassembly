@@ -42,3 +42,5 @@ test('built public pages have landmarks, descriptions and resolved content', () 
   assert.doesNotMatch(html, /{{[A-Z_]+}}/);
  }
 });
+
+test('confirmed worship content and public artifact separation',()=>{for(const page of ['index','events']){const html=fs.readFileSync('dist/'+page+'.html','utf8');assert.match(html,/9:00 pm–4:00 am/);assert.match(html,/11:00 am–12:00 pm/);}assert.doesNotMatch(fs.readFileSync('dist/ministries.html','utf8'),/Prison Ministry|Hospital Visitation/);for(const name of ['service-planning-demo','membership-demo','operations-demo'])assert.equal(fs.existsSync('dist/js/'+name+'.js'),false);});
