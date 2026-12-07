@@ -10,3 +10,5 @@
 .contact-faq summary { cursor:pointer; font-weight:600; min-height:44px; padding:.5rem 0; }
 .contact-faq p { margin:.75rem 0; }
 @media(max-width:900px){.contact-grid{grid-template-columns:1fr;}}
+
+#enquiry-form fieldset{border:0;padding:0;display:grid;gap:10px;min-width:0}#enquiry-form input:not([type=checkbox]),#enquiry-form textarea{width:100%;padding:12px;border:1px solid var(--border);background:var(--surface);color:var(--text-primary);border-radius:6px;font:inherit}#enquiry-form .enquiry-consent{display:flex;align-items:flex-start;gap:10px}#enquiry-form button{justify-self:start}#enquiry-form fieldset:disabled{opacity:.65}
