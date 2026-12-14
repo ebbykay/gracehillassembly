@@ -8,13 +8,15 @@ export function cookie(req,name){
  const value=matches[0].slice(name.length+1);
  return /^[A-Za-z0-9_-]{43}$/.test(value)?value:null;
 }
-export function createAdminAuthHttp({login,sessions,origin,limit=20,now=Date.now,workspace=false}){
+export function createAdminAuthHttp({login,sessions,origin,limit=20,now=Date.now,workspace=false,authorisationEndpoint}){
  const trusted=new URL(origin);
+ const provider=authorisationEndpoint ? new URL(authorisationEndpoint) : null;
+ if(provider && (provider.protocol!=='https:'||provider.hostname.includes('*')||provider.username||provider.password))throw Error('Exact HTTPS authorisation endpoint required');
  if(trusted.protocol!=='https:'||trusted.origin!==origin)throw Error('Exact HTTPS origin required');
  let windowStart=now(),count=0;
  return async(req,res,url,send)=>{
  const path=url.pathname;
- if(workspace&&serveLeadersLogin(req,res,path,true))return true;
+ if(workspace&&serveLeadersLogin(req,res,path,true,provider?.origin))return true;
  if(workspace&&path==='/admin/'){
  res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'none'; img-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
  if(req.method!=='GET'){res.setHeader('Allow','GET');send(405,{error:'method_not_allowed'});return true;}
