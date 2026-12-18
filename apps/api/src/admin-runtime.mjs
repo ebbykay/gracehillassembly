@@ -38,7 +38,7 @@ export function createAdminRuntime(config,db,identities){
  const sessions=createSessionStore(db);
  const attempts=createLoginAttemptStore(db);
  const login=createLoginService({config,attempts,identities,sessions,exchange:createCodeExchange(config),verifyId:createIdVerifier(config)});
- const auth=createAdminAuthHttp({login,sessions,origin:config.origin,workspace:true});
+ const auth=createAdminAuthHttp({login,sessions,origin:config.origin,authorisationEndpoint:config.authorisationEndpoint,workspace:true});
  const store=createProgrammeStore(db);
  const resolvePrincipal=async req=>{
  const id=await sessions.resolve(cookie(req,'__Host-gracehill_session'));

@@ -1,12 +1,97 @@
 import {readFileSync} from 'node:fs';
-export function renderLeadersLogin({enabled=false}={}){
-return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin Portal | Gracehill Assembly</title><link rel="stylesheet" href="/admin/login.css"><link rel="icon" type="image/jpeg" href="/admin/gracehill_logo.jpg"></head><body><main><section class="identity"><img class="mark" src="/admin/gracehill_logo.jpg" alt="" width="72" height="72"><p>GRACEHILL ASSEMBLY</p><h1>Admin Portal</h1><p>Fellowship | Discipleship | Transformation</p></section><section class="sign-in"><h2>Welcome, administrators</h2><p>Sign in to the Gracehill Command Centre with your authorised account.</p>'+(enabled?'<form method="post" action="/auth/login"><button type="submit">Sign in securely</button></form><p>Continue to the approved identity provider.</p>':'<p role="status" class="status">Administrator account sign-in is not activated yet.</p><p>No credentials are collected here. Contact the church administrator for access.</p><p>The operational Command Centre is unavailable until authorised sign-in is configured.</p>')+'<a class="back" href="https://ebbykay.github.io/gracehillassembly/">Return to church website</a></section></main></body></html>';
+
+const website = 'https://ebbykay.github.io/gracehillassembly/';
+export const loginCss = readFileSync(new URL('./leaders-login.css', import.meta.url), 'utf8');
+const landscape = readFileSync(new URL('./gracehill-dusk.svg', import.meta.url));
+
+const icons = {
+  back: '<path d="M20 12H4m7-7-7 7 7 7"/>',
+  next: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  external: '<path d="M5 19 19 5M6 5h13v13"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+  refresh: '<path d="M20 4v6h-6m6 0a8.5 8.5 0 1 0 0 5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>'
+};
+
+function icon(name) {
+  return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 }
-export const loginCss='*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f5f9;color:#142b50;font:16px/1.6 system-ui,sans-serif;padding:20px}main{display:grid;grid-template-columns:1fr 1fr;max-width:880px;width:100%;background:white;border-radius:20px;overflow:hidden;box-shadow:0 20px 70px #142b5020}.identity{background:#142b50;color:white;padding:clamp(24px,5vw,56px);display:flex;flex-direction:column;justify-content:center}.mark{display:grid;place-items:center;border:1px solid #d6b76e;border-radius:12px;color:#d6b76e;width:72px;height:72px;object-fit:contain;background:white}.identity>p:first-of-type{font-size:12px;letter-spacing:.14em;color:#d6b76e}h1{font:44px/1.1 Georgia,serif;margin:12px 0}.sign-in{padding:clamp(24px,5vw,48px)}h2{font-size:25px;letter-spacing:-.04em}button,.secondary{display:block;width:100%;border:0;border-radius:8px;padding:14px;background:#24486e;color:white;font:inherit;text-align:center;text-decoration:none;cursor:pointer}.status{border-left:3px solid #c7a15b;padding:10px 12px;background:#faf3e4}.back{display:block;margin-top:24px;color:#24486e}a:focus-visible,button:focus-visible{outline:3px solid #c7a15b;outline-offset:3px}@media(max-width:640px){main{grid-template-columns:1fr}h1{font-size:34px}}'+`\nbody{background:radial-gradient(ellipse at 15% 0%,#e4ecf7 0,transparent 55%),#f4f6fa}main{max-width:980px;min-height:460px;border:1px solid #e1e6ee;border-radius:24px;box-shadow:0 24px 90px #142b501a}.identity{position:relative;overflow:hidden;background:linear-gradient(145deg,#142b50,#24486e);isolation:isolate}.identity:after{content:"";position:absolute;inset:auto -80px -140px auto;width:300px;height:300px;border:1px solid #d6b76e44;border-radius:50%;box-shadow:0 0 0 36px #ffffff06,0 0 0 72px #ffffff04;z-index:-1}.mark{width:96px;height:96px;box-shadow:0 0 0 6px #ffffff10;margin-bottom:18px}.identity h1{font-size:clamp(36px,5vw,52px)}.sign-in{display:flex;flex-direction:column;justify-content:center}.sign-in h2{font-size:clamp(23px,3vw,30px);line-height:1.2;margin:0 0 10px}.sign-in button{background:#142b50;min-height:52px;font-weight:700;box-shadow:0 6px 16px #142b501c}.status{border-radius:8px;font-size:14px}.back{font-size:14px;font-weight:650}.sign-in p{color:#526783}.sign-in .status{color:#745723}@media(max-width:640px){body{padding:12px}main{min-height:0;border-radius:18px}.mark{width:64px;height:64px;margin-bottom:8px}.identity{padding:28px}.sign-in{padding:26px}}\n`+`\n:is(button,a[href]):focus:not(:focus-visible){outline:none}:is(button,a[href]):focus-visible{outline:2px solid #a57a29;outline-offset:3px}:is(button,a[href]){-webkit-tap-highlight-color:transparent}::selection{background:#dbe6f3;color:#142b50}\n`;
-export function serveLeadersLogin(req,res,path,enabled=false){
-if(!['/admin/login','/admin/login.css','/admin/gracehill_logo.jpg'].includes(path))return false;
-res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
-if(req.method!=='GET'){res.statusCode=405;res.setHeader('Allow','GET');res.end();return true;}
-if(path==='/admin/gracehill_logo.jpg'){const bytes=readFileSync(new URL('../../../assets/branding/gracehill_logo.jpg',import.meta.url));res.setHeader('Content-Type',bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'image/png':'image/jpeg');res.statusCode=200;res.end(bytes);return true;}
-const css=path.endsWith('.css');res.setHeader('Content-Type',css?'text/css; charset=utf-8':'text/html; charset=utf-8');res.statusCode=200;res.end(css?loginCss:renderLeadersLogin({enabled}));return true;
+
+export function renderLeadersLogin({enabled = false} = {}) {
+  const action = enabled ? `
+    <form method="post" action="/auth/login">
+      <button class="primary" type="submit">${icon('lock')} Sign in securely ${icon('next')}</button>
+    </form>` : `
+    <p class="status" role="status">${icon('info')} Staff sign-in is not activated yet.</p>
+    <a class="primary" href="/admin/login">${icon('refresh')} Check again</a>`;
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal | Gracehill Assembly</title>
+  <link rel="stylesheet" href="/admin/login.css">
+  <link rel="icon" href="/admin/gracehill_logo.jpg">
+</head>
+<body>
+  <main>
+    <header class="identity">
+      <p class="name">Gracehill Assembly</p>
+      <p class="values">Fellowship <span>Discipleship</span> Transformation</p>
+    </header>
+    <div class="panel">
+      <a class="back" href="${website}">${icon('back')} Back to church website</a>
+      <section aria-labelledby="title">
+        <img class="mark" src="/admin/gracehill_logo.jpg" alt="Gracehill Assembly" width="98" height="98">
+        <p class="label">Staff access</p>
+        <h1 id="title">Admin Portal</h1>
+        <p class="intro">${enabled
+          ? 'Use your staff account to sign in to the Gracehill Command Centre.'
+          : 'The Gracehill Command Centre is reserved for authorised staff.'}</p>
+        ${action}
+        <p class="help">Need help? <a href="${website}contact.html">Contact the church office ${icon('external')}</a></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
+const loginPaths = new Set(['/admin/login', '/admin/login.css', '/admin/gracehill_logo.jpg', '/admin/gracehill-dusk.svg']);
+
+export function serveLeadersLogin(req, res, path, enabled = false, providerOrigin = '') {
+  if (!loginPaths.has(path)) return false;
+  const signInPage = enabled && path === '/admin/login';
+  // A same-origin POST needs its Origin header. Chromium also checks the 303 destination.
+  const provider = signInPage && providerOrigin ? ' ' + providerOrigin : '';
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Referrer-Policy', signInPage ? 'same-origin' : 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Content-Security-Policy', `default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'${provider}; frame-ancestors 'none'; base-uri 'none'`);
+  if (req.method !== 'GET') {
+    res.statusCode = 405;
+    res.setHeader('Allow', 'GET');
+    res.end();
+    return true;
+  }
+
+  res.statusCode = 200;
+  if (path === '/admin/gracehill_logo.jpg') {
+    const bytes = readFileSync(new URL('../../../assets/branding/gracehill_logo.jpg', import.meta.url));
+    const png = bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+    res.setHeader('Content-Type', png ? 'image/png' : 'image/jpeg');
+    res.end(bytes);
+  } else if (path === '/admin/gracehill-dusk.svg') {
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.end(landscape);
+  } else if (path === '/admin/login.css') {
+    res.setHeader('Content-Type', 'text/css; charset=utf-8');
+    res.end(loginCss);
+  } else {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(renderLeadersLogin({enabled}));
+  }
+  return true;
 }
