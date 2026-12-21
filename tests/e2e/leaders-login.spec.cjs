@@ -36,3 +36,22 @@ for (const enabled of [false, true]) {
     }
   });
 }
+
+test('sign-out forms preserve the browser origin on every staff page', async ({ browser }) => {
+  const server = fork(require.resolve('./login-server.mjs'), ['signed-in']);
+  // A native form must still revoke the session if workspace scripts do not load.
+  const page = await browser.newPage({javaScriptEnabled: false});
+  try {
+    const [port] = await once(server, 'message');
+    const origin = 'http://127.0.0.1:' + port;
+    for (const path of ['/admin/', '/admin/operations', '/admin/programmes', '/admin/enquiries']) {
+      await page.goto(origin + path);
+      await page.getByRole('button', {name: 'Sign out', exact: true}).click();
+      await expect(page).toHaveURL(origin + '/auth/logout');
+      await expect(page.locator('body')).toHaveText('Signed out');
+    }
+  } finally {
+    server.kill();
+    await page.close();
+  }
+});

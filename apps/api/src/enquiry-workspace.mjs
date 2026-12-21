@@ -9,7 +9,7 @@ export function createEnquiryWorkspace({resolvePrincipal}){
   if(req.method!=='GET'){res.setHeader('Allow','GET');send(405,{error:'method_not_allowed'});return true;}
   const p=await resolvePrincipal(req);if(!p){res.setHeader('Location','/admin/login');send(303,{});return true;}
   if(!can(p,'enquiry:read')){send(403,{error:'forbidden'});return true;}
-  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
+  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy',path==='/admin/enquiries'?'same-origin':'no-referrer');res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
   if(path==='/admin/enquiries'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(renderEnquiryWorkspace(can(p,'enquiry:assign')));}
   else{const ext=path.endsWith('.js')?'js':'css';res.setHeader('Content-Type',ext==='js'?'text/javascript; charset=utf-8':'text/css; charset=utf-8');res.end(readFileSync(new URL('../../administration/enquiries.'+ext,import.meta.url)));}

@@ -18,7 +18,7 @@ export function createAdminAuthHttp({login,sessions,origin,limit=20,now=Date.now
  const path=url.pathname;
  if(workspace&&serveLeadersLogin(req,res,path,true,provider?.origin))return true;
  if(workspace&&path==='/admin/'){
- res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'none'; img-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+ res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'none'; img-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
  if(req.method!=='GET'){res.setHeader('Allow','GET');send(405,{error:'method_not_allowed'});return true;}
  if(path==='/admin/'&&!await sessions.resolve(cookie(req,sessionName))){res.setHeader('Location','/admin/login');send(303,{});return true;}
  res.setHeader('Content-Type','text/html; charset=utf-8');res.statusCode=200;

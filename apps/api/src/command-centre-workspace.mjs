@@ -22,7 +22,7 @@ export function createCommandCentreWorkspace({resolvePrincipal,assets=commandCen
  const principal=await resolvePrincipal(req);
  if(!principal){res.setHeader('Location','/admin/login');send(303,{});return true;}
  if(!principal.roles?.length){send(403,{error:'forbidden'});return true;}
- res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
+ res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy',path==='/admin/'?'same-origin':'no-referrer');res.setHeader('X-Frame-Options','DENY');
  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
  const asset=assets[path];res.setHeader('Content-Type',asset.type);res.end(path==='/admin/'?asset.body.replace('<p id="departmentEyebrow"',operationalLinks(principal)+'<p id="departmentEyebrow"'):asset.body);return true;
  };

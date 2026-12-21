@@ -19,6 +19,10 @@ test('opt-in routes enforce origin, methods, cookies and session revocation',asy
  const headers={...origin,Cookie:'__Host-gracehill_session='+token};
  assert.equal((await req('/auth/session',{headers})).status,200);
  assert.equal((await req('/auth/logout',{method:'POST',headers:{Cookie:headers.Cookie}})).status,403);
+ for (const Origin of ['null', 'https://other.example']) {
+  assert.equal((await req('/auth/logout',{method:'POST',headers:{...headers,Origin}})).status,403);
+  assert.equal(revoked,false);
+ }
  assert.equal((await req('/auth/logout',{method:'POST',headers})).status,200);
  assert.equal((await req('/auth/session',{headers})).status,401);
 });
