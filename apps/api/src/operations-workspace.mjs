@@ -28,7 +28,7 @@ export function createOperationsWorkspace({resolvePrincipal,assets}){
  if(!p){res.setHeader('Location','/admin/login');send(303,{});return true;}
  if(!resources.some(([k,,read])=>can(p,read)||(k==='media-resources'&&can(p,'media:publish')))){send(403,{error:'forbidden'});return true;}
  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
- res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
+ res.setHeader('Referrer-Policy',url.pathname==='/admin/operations'?'same-origin':'no-referrer');res.setHeader('X-Frame-Options','DENY');
  const asset=assets[url.pathname];res.setHeader('Content-Type',asset?asset.type:'text/html; charset=utf-8');res.end(asset?asset.body:renderOperationsWorkspace(p));return true;
  };
 }
